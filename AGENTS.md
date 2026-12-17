@@ -1,7 +1,7 @@
 # Agent instructions: portfolio-front
 
 Personal portfolio site with a small admin panel for editing projects, experience and
-the résumé. This is its own Git repo (`HorrorOTB/portfolio-front`). When it's checked out
+the résumé. This is its own Git repo (`neecatt/portfolio-front`). When it's checked out
 inside `../portfolio`, the root AGENTS.md there explains the Docker stack and the API
 contract.
 
