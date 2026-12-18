@@ -34,7 +34,8 @@ const UnlockSunset = () => (
       transition={{ duration: DONE_AT_MS / 1000, times: [0.18, 0.34, 0.68, 0.82] }}
     >
       <span className="vice-banner-kicker">Cheat activated</span>
-      <span className="vice-unlock-title">Welcome to Leonida</span>
+      <span className="vice-unlock-title">Welcome to</span>
+      <span className="vice-unlock-script">Leonida</span>
     </motion.div>
   </motion.div>
 );

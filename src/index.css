@@ -67,6 +67,9 @@
   /* The frame's margin also holds the theme switch. */
   --frame-inset: 1.25rem;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  /* Vice mode's type: a heavy condensed poster face and an 80s neon script (both OFL) */
+  --vice-display: "Anton", Impact, "Arial Narrow Bold", sans-serif;
+  --vice-script: "Mr Dafoe", "Brush Script MT", cursive;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 @media (min-width: 768px) { :root { --frame-inset: 1.5rem; } }
@@ -229,31 +232,58 @@ html.has-custom-cursor, html.has-custom-cursor * { cursor: none !important; }
 /* Mission banner and the unlock sunset */
 .vice-banner-host { position: fixed; top: 22%; left: 50%; z-index: 9500; transform: translateX(-50%); pointer-events: none; }
 .vice-banner { display: grid; justify-items: center; gap: .45rem; padding: 1.6rem 3rem; text-align: center; white-space: nowrap; background: radial-gradient(ellipse at center, rgba(10,2,18,.82) 0%, rgba(10,2,18,.55) 45%, transparent 72%); }
-.vice-banner-kicker { font: 600 .68rem/1 var(--mono); letter-spacing: .34em; text-transform: uppercase; color: #3ef0ff; text-shadow: 0 0 12px rgba(62,240,255,.6); }
-.vice-banner-title { font-size: clamp(2.2rem, 7vw, 4.6rem); font-weight: 800; font-style: italic; line-height: 1; letter-spacing: -.01em; text-transform: uppercase; color: #ffe7f4; -webkit-text-stroke: 2px #1a0620; paint-order: stroke fill; text-shadow: 4px 4px 0 #ff3ea5, 0 0 34px rgba(255,62,165,.55); }
+.vice-banner-kicker { font: 600 .68rem/1 var(--mono); letter-spacing: .34em; text-transform: uppercase; color: #ffc48a; text-shadow: 0 0 12px rgba(255,150,90,.6); }
+.vice-banner-title { font: italic 400 clamp(2.4rem, 7.5vw, 5rem)/1 var(--vice-display); letter-spacing: .02em; text-transform: uppercase; color: #ffe7f4; -webkit-text-stroke: 2px #1a0620; paint-order: stroke fill; text-shadow: 4px 4px 0 #ff3ea5, 0 0 34px rgba(255,62,165,.55); }
 .vice-banner-note { font-size: .9rem; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.8); }
-.vice-unlock { position: fixed; inset: 0; z-index: 9600; display: grid; place-items: center; background: linear-gradient(to bottom, #12061f 0%, #3b0f52 38%, #b3286f 64%, #ff6f8f 78%, #ffb15e 100%); }
+.vice-unlock { position: fixed; inset: 0; z-index: 9600; display: grid; place-items: center; background: linear-gradient(to bottom, #12061f 0%, #2a0d4a 24%, #6a1f7c 44%, #c23477 62%, #ff6a5e 76%, #ffa86a 88%, #ffd58a 100%); }
 .vice-unlock-copy { display: grid; justify-items: center; gap: .6rem; padding: 0 1.5rem; text-align: center; }
-.vice-unlock-title { font-size: clamp(2.4rem, 9vw, 6rem); font-weight: 800; font-style: italic; line-height: .95; text-transform: uppercase; color: #fff; -webkit-text-stroke: 2px #1a0620; paint-order: stroke fill; text-shadow: 5px 5px 0 #ff3ea5, 0 0 40px rgba(255,62,165,.6); }
+.vice-unlock-script { margin-top: -.2em; font: 400 clamp(4rem, 15vw, 10rem)/1 var(--vice-script); color: #fff3d6; -webkit-text-stroke: 1px #ff3ea5; text-shadow: 0 0 18px rgba(255,62,165,.9), 0 0 48px rgba(255,120,90,.6); }
+.vice-unlock-title { font: italic 400 clamp(2.4rem, 8vw, 5.5rem)/.95 var(--vice-display); letter-spacing: .02em; text-transform: uppercase; color: #fff; -webkit-text-stroke: 2px #1a0620; paint-order: stroke fill; text-shadow: 5px 5px 0 #ff3ea5, 0 0 40px rgba(255,62,165,.6); }
 
-/* The backdrop scene */
-.vice-backdrop { --horizon: 15%; position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: .9; }
-.vice-sky { position: absolute; inset: 0; background: linear-gradient(to bottom, #12061f 0%, #1c0832 34%, #3a0f52 56%, #7b1c6d 71%, #d23a86 80%, #ff7b80 84%, #ffb15e 85%); }
-.vice-sun-glow { position: absolute; left: 50%; bottom: var(--horizon); width: min(90vw, 110vh); aspect-ratio: 1; transform: translate(-50%, 50%); background: radial-gradient(circle, rgba(255,95,143,.5) 0%, rgba(255,95,143,.14) 32%, transparent 62%); }
-.vice-sun { position: absolute; left: 50%; bottom: var(--horizon); width: min(32vw, 42vh); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, 40%); background: linear-gradient(to bottom, #ffe88f 0%, #ffbb5e 32%, #ff6f8b 62%, #ff2f9a 100%); -webkit-mask-image: linear-gradient(to bottom, #000 0 34%, transparent 34% 36%, #000 36% 42%, transparent 42% 45%, #000 45% 49%, transparent 49% 53%, #000 53% 56%, transparent 56% 61%, #000 61%); mask-image: linear-gradient(to bottom, #000 0 34%, transparent 34% 36%, #000 36% 42%, transparent 42% 45%, #000 45% 49%, transparent 49% 53%, #000 53% 56%, transparent 56% 61%, #000 61%); }
-.vice-skyline { position: absolute; left: 0; bottom: var(--horizon); width: 100%; height: clamp(44px, 10vh, 96px); fill: #1d0730; }
-.vice-sea { position: absolute; left: 0; right: 0; bottom: 0; height: var(--horizon); overflow: hidden; background: linear-gradient(to bottom, #45125a 0%, #210933 45%, #12061f 100%); }
-.vice-reflection { position: absolute; left: 50%; top: 0; width: min(34vw, 46vh); height: 100%; transform: translateX(-50%); background: repeating-linear-gradient(to bottom, rgba(255,150,170,.7) 0 2px, transparent 2px 9px); -webkit-mask-image: radial-gradient(ellipse 50% 100% at 50% 0%, #000 30%, transparent 75%); mask-image: radial-gradient(ellipse 50% 100% at 50% 0%, #000 30%, transparent 75%); animation: vice-shimmer 3.6s ease-in-out infinite alternate; }
-@keyframes vice-shimmer { from { opacity: .55; transform: translateX(-50%) scaleX(.92); } to { opacity: 1; transform: translateX(-50%) scaleX(1.06); } }
+/* The backdrop scene: one SVG painted in ViceBackdrop.tsx, palms on top */
+.vice-backdrop { position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: .92; }
+.vice-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Dusk shade on the reading side, so copy stays legible over the bright sky */
+.vice-backdrop::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(18,6,31,.82) 0%, rgba(18,6,31,.6) 32%, rgba(18,6,31,.12) 62%, rgba(18,6,31,0) 75%); }
+.vice-cloud { opacity: .85; animation: vice-drift 70s ease-in-out infinite alternate; }
+.vice-cloud.drift-b { animation-duration: 95s; animation-direction: alternate-reverse; }
+@keyframes vice-drift { from { transform: translateX(-50px); } to { transform: translateX(50px); } }
+.vice-birds { fill: none; stroke: #2a0b3c; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; animation: vice-glide 46s ease-in-out infinite alternate; }
+@keyframes vice-glide { from { transform: translate(-30px, 6px); } to { transform: translate(40px, -8px); } }
+.vice-skyline rect { fill: #7a2f74; }
+.vice-skyline .vice-window { fill: #ffe2a8; opacity: .8; }
+.vice-glitter rect { fill: #ffe9b8; }
+.vice-glitter { animation: vice-glitter 2.6s ease-in-out infinite alternate; }
+.vice-glitter.glitter-1 { animation-delay: -.9s; animation-duration: 3.1s; }
+.vice-glitter.glitter-2 { animation-delay: -1.7s; animation-duration: 2.2s; }
+@keyframes vice-glitter { from { opacity: .2; } to { opacity: .95; } }
+.vice-boat { fill: #3a1550; animation: vice-bob 4.5s ease-in-out infinite alternate; }
+@keyframes vice-bob { from { transform: translateY(0); } to { transform: translateY(2.5px); } }
+.vice-hotel-body { fill: #24092f; }
+.vice-hotel-ledge { fill: #3d1352; }
+.vice-room { fill: #170520; }
+.vice-room.is-lit { fill: #ffc978; opacity: .85; }
+.vice-neon { fill: none; stroke-width: 3; stroke-linecap: round; }
+.vice-neon.is-glow { stroke-width: 11; opacity: .28; }
+.vice-neon:not(.is-glow) { animation: vice-buzz 9s steps(1) infinite; }
+@keyframes vice-buzz { 0%, 61%, 64%, 66%, 100% { opacity: 1; } 62%, 65% { opacity: .45; } }
+.vice-sign { font: 400 40px/1 var(--vice-display); letter-spacing: .08em; stroke: none; }
+.vice-sign.is-script { font: 400 64px/1 var(--vice-script); letter-spacing: 0; }
+.vice-neon.is-glow .vice-sign { fill: none !important; stroke: inherit; stroke-width: 7; }
+.vice-road { fill: #0d0318; }
+.vice-lane { fill: #ffd58a; opacity: .18; }
+.vice-car { animation: vice-drive 12s linear infinite; }
+.vice-car.is-reverse { animation-direction: reverse; }
+@keyframes vice-drive { from { transform: translateX(-80px); } to { transform: translateX(1680px); } }
 .vice-palm { position: absolute; bottom: -1%; height: clamp(260px, 66vh, 700px); width: auto; fill: #0b0315; transform-origin: 50% 100%; animation: vice-sway 7s ease-in-out infinite alternate; }
 .vice-palm-left { left: max(-6vw, -60px); }
 .vice-palm-right { right: max(-6vw, -60px); animation-duration: 8.5s; animation-delay: -3s; }
 .vice-palm-ring { fill: #1a0628; }
 @keyframes vice-sway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.4deg); } }
+@media (prefers-reduced-motion: reduce) { .vice-car { display: none; } }
 @media (max-width: 767px) {
-  .vice-backdrop { --horizon: 11%; opacity: .75; }
-  .vice-sun { width: 54vw; }
-  .vice-reflection { width: 50vw; }
+  .vice-backdrop { opacity: .8; }
+  .vice-backdrop::after { background: linear-gradient(to bottom, rgba(18,6,31,.55) 0%, rgba(18,6,31,.7) 55%, rgba(18,6,31,.35) 100%); }
   .vice-palm { height: 40vh; }
   .vice-palm-left { left: -22vw; }
   .vice-palm-right { right: -22vw; }
@@ -261,11 +291,12 @@ html.has-custom-cursor, html.has-custom-cursor * { cursor: none !important; }
 
 /* Vice flourishes: neon frame, sunset titles, wanted stars */
 :root[data-scheme="vice"] .frame { box-shadow: 0 0 22px rgba(255,62,165,.35), inset 0 0 22px rgba(255,62,165,.12); }
-:root[data-scheme="vice"] .page-title, :root[data-scheme="vice"] .section-title { background: linear-gradient(180deg, #fff 0%, #ffd1ec 45%, #ff3ea5 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-:root[data-scheme="vice"] .split-char { background: linear-gradient(180deg, #fff 10%, #ffd1ec 50%, #ff5fb4 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-:root[data-scheme="vice"] .hero-name { filter: drop-shadow(0 0 14px rgba(255,62,165,.45)); }
-:root[data-scheme="vice"] .section-eyebrow { color: #3ef0ff; }
-:root[data-scheme="vice"] .section-eyebrow::after { background: #3ef0ff; }
+:root[data-scheme="vice"] :is(.page-title, .section-title, .hero-name) { font-family: var(--vice-display); font-weight: 400; text-transform: uppercase; letter-spacing: .01em; line-height: 1.02; }
+:root[data-scheme="vice"] .hero-name { font-size: clamp(3rem, 9.5vw, 7.5rem); filter: drop-shadow(0 0 14px rgba(255,62,165,.45)); }
+:root[data-scheme="vice"] :is(.page-title, .section-title) { background: linear-gradient(180deg, #fff3d6 0%, #ffb27a 38%, #ff6f8f 70%, #e0459f 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root[data-scheme="vice"] .split-char { background: linear-gradient(180deg, #fff3d6 12%, #ffb27a 45%, #ff6f8f 75%, #e0459f 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root[data-scheme="vice"] .section-eyebrow { color: #ffb27a; }
+:root[data-scheme="vice"] .section-eyebrow::after { background: #ffb27a; }
 .hud-stars { margin-left: .9rem; font-size: .9rem; letter-spacing: .12em; vertical-align: -.1em; color: #ffe7f4; text-shadow: 0 0 8px rgba(255,62,165,.8); }
 .hud-stars-empty { color: rgba(255,214,238,.25); text-shadow: none; }
 /* Legibility over the sunset: dark glass under cards, a soft halo under text.

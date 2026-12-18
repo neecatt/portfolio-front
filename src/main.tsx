@@ -1,5 +1,8 @@
 import ReactDOM from "react-dom/client";
 import App from "./App";
+// Vice mode type; the browser only downloads a face once a page uses it.
+import "@fontsource/anton/latin-400.css";
+import "@fontsource/mr-dafoe/latin-400.css";
 import "./index.css";
 import "tailwindcss/tailwind.css";
 import { ChakraBaseProvider, extendTheme } from "@chakra-ui/react";
