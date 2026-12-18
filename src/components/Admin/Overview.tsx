@@ -7,7 +7,13 @@ import { currentResume } from "./ResumeSection";
 import { TCollection } from "./useCollection";
 import { ExternalIcon, PlusIcon, SectionHead, TLoad, itemsOf } from "./ui";
 
-export type TAdminTab = "overview" | "projects" | "experience" | "education" | "resume";
+export type TAdminTab =
+  | "overview"
+  | "projects"
+  | "experience"
+  | "education"
+  | "resume"
+  | "passkeys";
 
 type TOverviewProps = {
   projects: TCollection<TProject>;

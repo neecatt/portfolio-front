@@ -4,6 +4,7 @@ import { TJob } from "../types/job.type";
 import { TEducation } from "../types/education.type";
 import { TProfile } from "../types/profile.type";
 import { TResume } from "../types/resume.type";
+import { clearSession, readSession } from "./session";
 
 export interface IHttpService {
   get<T>(url: string, config?: AxiosRequestConfig): Promise<T>;
@@ -38,6 +39,18 @@ export interface IApiService {
   deleteProjectMedia(id: string, mediaId: string): Promise<void>;
 }
 
+/** An API failure with the HTTP status and the backend's own message. */
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number | null,
+    readonly detail: string
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
 export class HttpService implements IHttpService {
   protected readonly api: AxiosInstance;
 
@@ -54,9 +67,9 @@ export class HttpService implements IHttpService {
     console.error(`${message}:`, error);
     if (axios.isAxiosError(error)) {
       const axiosError = error as AxiosError;
-      throw new Error(
-        `${message}: ${(axiosError.response?.data as { message?: string })?.message || axiosError.message}`
-      );
+      const detail =
+        (axiosError.response?.data as { message?: string })?.message || axiosError.message;
+      throw new ApiError(`${message}: ${detail}`, axiosError.response?.status ?? null, detail);
     }
     throw error;
   }
@@ -112,7 +125,22 @@ export class ApiService extends HttpService implements IApiService {
       if (config.data instanceof FormData) {
         config.headers['Content-Type'] = 'multipart/form-data';
       }
+      const session = readSession();
+      if (session) {
+        config.headers.Authorization = `Bearer ${session.token}`;
+      }
       return config;
+    });
+    // A rejected admin token means the session is over: sign out everywhere.
+    this.api.interceptors.response.use(undefined, (error: unknown) => {
+      if (
+        axios.isAxiosError(error) &&
+        error.response?.status === 401 &&
+        error.config?.headers?.Authorization
+      ) {
+        clearSession();
+      }
+      return Promise.reject(error);
     });
   }
 

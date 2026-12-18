@@ -4,11 +4,13 @@ import { EducationSection } from "../../components/Admin/EducationSection";
 import { ExperienceSection } from "../../components/Admin/ExperienceSection";
 import { Overview, TAdminTab } from "../../components/Admin/Overview";
 import { ProjectsSection } from "../../components/Admin/ProjectsSection";
+import { PasskeysSection } from "../../components/Admin/PasskeysSection";
 import { ResumeSection } from "../../components/Admin/ResumeSection";
 import { ToastProvider, TLoad } from "../../components/Admin/ui";
 import { useCollection } from "../../components/Admin/useCollection";
 import { useAuth } from "../../context/AuthContext";
 import { apiService } from "../../services/api.service";
+import { passkeyService } from "../../services/passkey.service";
 import "./Admin.css";
 
 const TABS: { id: TAdminTab; label: string }[] = [
@@ -17,6 +19,7 @@ const TABS: { id: TAdminTab; label: string }[] = [
   { id: "experience", label: "Experience" },
   { id: "education", label: "Education" },
   { id: "resume", label: "Résumé" },
+  { id: "passkeys", label: "Passkeys" },
 ];
 
 const isTab = (value: string | null): value is TAdminTab =>
@@ -27,6 +30,7 @@ const fetchProjects = () => apiService.getProjects();
 const fetchExperiences = () => apiService.getExperiences();
 const fetchEducation = () => apiService.getEducation();
 const fetchResumes = () => apiService.getResumes();
+const fetchPasskeys = () => passkeyService.list();
 
 const countLabel = (load: TLoad<unknown>) =>
   load.status === "ready" ? String(load.items.length) : null;
@@ -42,6 +46,7 @@ const Admin = () => {
   const experiences = useCollection(fetchExperiences, "Experience");
   const education = useCollection(fetchEducation, "Education");
   const resumes = useCollection(fetchResumes, "The résumé");
+  const passkeys = useCollection(fetchPasskeys, "Passkeys");
 
   const tabHref = useCallback(
     (tab: TAdminTab, extra?: string) =>
@@ -53,6 +58,7 @@ const Admin = () => {
     projects: countLabel(projects.load),
     experience: countLabel(experiences.load),
     education: countLabel(education.load),
+    passkeys: countLabel(passkeys.load),
   };
 
   const signOut = () => {
@@ -103,6 +109,7 @@ const Admin = () => {
           {active === "experience" && <ExperienceSection experiences={experiences} />}
           {active === "education" && <EducationSection education={education} />}
           {active === "resume" && <ResumeSection resumes={resumes} />}
+          {active === "passkeys" && <PasskeysSection passkeys={passkeys} />}
         </main>
       </div>
     </ToastProvider>

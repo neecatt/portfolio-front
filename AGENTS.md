@@ -42,19 +42,17 @@ axios. No linter and no test runner are set up.
 ## Environment
 
 - `VITE_APP_API_URL`: API base URL, fixed at build time.
-- `VITE_ADMIN_USERNAME` / `VITE_ADMIN_PASSWORD`: the admin login. Every `VITE_*` value
-  is bundled into the public JavaScript, so these are visible to anyone.
 - `src/.env.example` also lists `VITE_AWS_*` keys. Never fill them in or read them:
   an AWS secret in a `VITE_*` variable is public. Uploads must go through the
   backend's presigned URLs.
 - Never commit, print, overwrite or delete `.env`.
 
-## Known security gap
+## Admin sign-in
 
-The admin login is client-side only: `AuthContext` compares the input with the bundled
-`VITE_ADMIN_*` values and stores a fake token in `localStorage`. The backend checks
-nothing. Don't copy this pattern into new features. Don't present it as real security.
-Fix it only when asked; the fix needs real authentication on the backend.
+The admin signs in with passkeys checked by the backend (`/auth/*`). The session token
+lives in `localStorage` (`services/session.ts`); `apiService` sends it as a bearer token
+and signs out on a 401. Anything that writes must go through `apiService` so the token
+is attached. Every `VITE_*` value is public, so never put a secret in one.
 
 ## Code
 

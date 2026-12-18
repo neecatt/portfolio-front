@@ -77,6 +77,8 @@
 .admin-row-main { display: flex; flex-direction: column; gap: .3rem; min-width: 0; padding: .25rem 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .admin-row-title { display: flex; align-items: center; gap: .6rem; overflow: hidden; color: var(--text-strong); font-size: 1.05rem; font-weight: 300; white-space: nowrap; text-overflow: ellipsis; transition: color .2s ease; }
 .admin-row-main:hover .admin-row-title { color: var(--accent); }
+.admin-row-main.is-static { cursor: default; }
+.admin-row-main.is-static:hover .admin-row-title { color: var(--text-strong); }
 .admin-row-sub { display: flex; align-items: center; gap: .55rem; overflow: hidden; color: var(--muted); font-size: .82rem; font-weight: 300; white-space: nowrap; text-overflow: ellipsis; }
 .admin-row-actions { display: inline-flex; align-items: center; gap: .15rem; }
 .admin-move { display: inline-flex; margin: 0 .25rem; padding: 0 .15rem; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
@@ -192,6 +194,9 @@ input.admin-input[type="date"] { color-scheme: inherit; }
 .admin-login-card { display: flex; flex-direction: column; gap: 1.5rem; width: min(100%, 26rem); padding: 2.25rem 2rem; border: 1px solid var(--line); background: rgba(var(--bg-rgb), .75); backdrop-filter: blur(10px); animation: admin-enter .6s var(--ease-out) both; }
 .admin-login-title { margin: .75rem 0 0; color: var(--text-strong); font-size: 2.2rem; font-weight: 300; line-height: 1.05; }
 .admin-login-card .admin-btn { width: 100%; min-height: 3rem; }
+.admin-login-glyph { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border: 1px solid rgba(var(--accent-rgb), .45); border-radius: 999px; color: var(--accent); box-shadow: 0 0 0 8px var(--accent-soft); }
+.admin-login-form { display: flex; flex-direction: column; gap: 1.1rem; }
+.admin-login-note { margin: 0; color: var(--muted); font-weight: 300; line-height: 1.55; }
 .admin-login-error { margin: 0; color: var(--danger); font-size: .88rem; font-weight: 300; }
 .admin-login-foot { margin: 0; color: var(--faint); font: 500 .58rem/1.6 var(--mono); letter-spacing: .16em; text-transform: uppercase; }
 
