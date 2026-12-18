@@ -106,7 +106,7 @@ export const site: TSiteContent = {
     "Arguing with a model about 9.9 vs 9.11. Losing.",
     "Waiting on a training run. Calling it research.",
     "Testing in production. It's called confidence.",
-    "Reviewing 2,000 lines of AI code. LGTM.",
+    "Reviewing 2,000 lines I didn't write",
     "Reading the docs, after trying everything else",
     "Told the agent it was wrong. “You're absolutely right!”",
     "Deploying on a Friday. Living dangerously.",
