@@ -16,7 +16,9 @@ const Timeline = ({ jobs }: { jobs: TJob[] }) => {
   const { scrollYProgress } = useScroll({
     container: scrollRef,
     target: listRef,
-    offset: ["start 75%", "end 55%"],
+    // "end end" is always reachable: the page's bottom padding sits below the list,
+    // so the line completes on the last screen instead of stopping short.
+    offset: ["start 70%", "end end"],
   });
 
   return (
@@ -29,7 +31,11 @@ const Timeline = ({ jobs }: { jobs: TJob[] }) => {
       </div>
       <ol ref={listRef} className="timeline-list">
         {jobs.map((job) => (
-          <TimelineStep key={job.id ?? `${job.companyName}-${job.jobTitle}`} job={job} />
+          <TimelineStep
+            key={job.id ?? `${job.companyName}-${job.jobTitle}`}
+            job={job}
+            progress={scrollYProgress}
+          />
         ))}
       </ol>
     </div>
