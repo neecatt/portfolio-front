@@ -101,9 +101,11 @@ export const site: TSiteContent = {
   intro:
     "I build software that stays up and train models that mostly behave. My favourite problems are the ones that look simple right until you open the editor.",
   nowStatuses: [
+    "Prompted an agent. Now waiting. Forever.",
     "Teaching a model to tell cats from croissants",
-    "Renaming a variable for the fourth time",
+    "Reviewing 2,000 lines I didn't write",
     "Waiting on a training run. Calling it research.",
+    'Telling an agent "no, the other file" again',
     "Reading the docs, after trying everything else",
     "Deploying on a Friday. Living dangerously.",
   ],
