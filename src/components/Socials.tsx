@@ -1,10 +1,39 @@
 import { FaLinkedin, FaInstagram, FaGithub } from "react-icons/fa";
+import { IconType } from "react-icons";
+import { site, TSocialLink } from "../content/site";
 
-const Socials = () => (
-  <nav className="socials" aria-label="Social links">
-    <a className="social-linkedin" href="https://www.linkedin.com/in/nijatabdullazada/" target="_blank" rel="noreferrer" aria-label="LinkedIn"><FaLinkedin color="white" size={30} /></a>
-    <a className="social-github" href="https://www.github.com/neecatt/" target="_blank" rel="noreferrer" aria-label="GitHub"><FaGithub color="white" size={30} /></a>
-    <a className="social-instagram" href="https://www.instagram.com/nee.catt/" target="_blank" rel="noreferrer" aria-label="Instagram"><FaInstagram color="white" size={30} /></a>
+const ICONS: Record<TSocialLink["kind"], IconType> = {
+  linkedin: FaLinkedin,
+  github: FaGithub,
+  instagram: FaInstagram,
+};
+
+type TSocialsProps = {
+  /** "fixed" pins the icons to the bottom right; "inline" lets them flow with the content. */
+  variant?: "fixed" | "inline";
+  size?: number;
+};
+
+const Socials = ({ variant = "fixed", size = 30 }: TSocialsProps) => (
+  <nav
+    className={`socials${variant === "inline" ? " socials-inline" : ""}`}
+    aria-label="Social links"
+  >
+    {site.socials.map((social) => {
+      const Icon = ICONS[social.kind];
+      return (
+        <a
+          key={social.kind}
+          className={`social-${social.kind}`}
+          href={social.href}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={social.label}
+        >
+          <Icon color="white" size={size} />
+        </a>
+      );
+    })}
   </nav>
 );
 

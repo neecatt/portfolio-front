@@ -1,19 +1,53 @@
 import React, { useState } from "react";
-import { Center, useToast } from "@chakra-ui/react";
-import borderBottomExpand from "../props/borderBottomExpand";
-import borderBottomExpandResume from "../props/borderBottomExpandResume";
+import { useToast } from "@chakra-ui/react";
 import { Link, useLocation } from "react-router-dom";
+import { motion } from "framer-motion";
 import { useResume } from "../context/ResumeContext";
 import { s3Service } from "../services/aws.service";
 import { apiService } from "../services/api.service";
+import { useScramble } from "../motion";
 
-const Navbar: React.FC = ({}) => {
-  const [hideNavbar, setHideNavbar] = useState<boolean>(false);
-  const [activeButton, setActiveButton] = useState<string>("");
+type TNavItem = {
+  to: string;
+  label: string;
+  isActive: (pathname: string) => boolean;
+};
+
+const NAV_ITEMS: TNavItem[] = [
+  { to: "/", label: "Home", isActive: (p) => p === "/" || p === "/home" },
+  { to: "/projects", label: "Projects", isActive: (p) => p.startsWith("/projects") },
+  { to: "/experience", label: "Experience", isActive: (p) => p === "/experience" },
+  { to: "/education", label: "Education", isActive: (p) => p === "/education" },
+];
+
+const NavItem = ({ item, active }: { item: TNavItem; active: boolean }) => {
+  const { display, play } = useScramble(item.label, 450);
+  return (
+    <Link
+      to={item.to}
+      className={`nav-link${active ? " nav-link-active" : ""}`}
+      aria-current={active ? "page" : undefined}
+      onPointerEnter={play}
+      onFocus={play}
+    >
+      <span className="sr-only">{item.label}</span>
+      <span aria-hidden="true">{display}</span>
+      {active && (
+        <motion.span
+          layoutId="nav-underline"
+          className="nav-underline"
+          transition={{ type: "spring", stiffness: 420, damping: 36 }}
+        />
+      )}
+    </Link>
+  );
+};
+
+const Navbar: React.FC = () => {
   const [isDownloading, setIsDownloading] = useState<boolean>(false);
   const { resumeUrl } = useResume();
   const toast = useToast();
-  const location = useLocation();
+  const { pathname } = useLocation();
 
   const handleResumeDownload = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -54,63 +88,25 @@ const Navbar: React.FC = ({}) => {
       setIsDownloading(false);
     }
   };
+
   return (
-    <nav className={`navbar-shell${hideNavbar ? " navbar-shell-hidden" : ""}`}>
-      <Center
-        w={"4.5rem"}
-        as={Link}
-        fontWeight={"light"}
-        bg={"transparent"}
-        {...borderBottomExpand}
-        borderBottom={location.pathname === "/" ? "1px solid white" : "none"}
-        _active={{ bg: "transparent" }}
-        to={"/"}
-        py={2}
-      >
-        Home
-      </Center>
-      <Center
-        w={"5rem"}
-        as={Link}
-        fontWeight={"light"}
-        bg={"transparent"}
-        {...borderBottomExpand}
-        borderBottom={location.pathname.startsWith("/projects") ? "1px solid white" : "none"}
-        _active={{ bg: "transparent" }}
-        to={"/projects"}
-        py={2}
-      >
-        Projects
-      </Center>
-      <Center
-        w={"7rem"}
-        as={Link}
-        fontWeight={"light"}
-        bg={"transparent"}
-        {...borderBottomExpand}
-        borderBottom={location.pathname === "/experience" ? "1px solid white" : "none"}
-        _active={{ bg: "transparent" }}
-        to={"/experience"}
-        py={2}
-      >
-        Experience
-      </Center>
-      <Center
-        w={"5rem"}
-        as="a"
-        fontWeight={"light"}
-        bg={"transparent"}
-        {...borderBottomExpandResume}
-        bgGradient="linear(to-r, #AE67FA, #F49867)"
-        borderBottom={activeButton === "Home" ? "1px solid  white" : "none"}
-        _active={{ bg: "transparent" }}
+    <nav className="navbar-shell" aria-label="Main">
+      {NAV_ITEMS.map((item) => (
+        <NavItem key={item.to} item={item} active={item.isActive(pathname)} />
+      ))}
+      <a
+        className="nav-resume"
         href={resumeUrl}
         onClick={handleResumeDownload}
-        cursor="pointer"
-        py={2}
+        aria-busy={isDownloading}
       >
-        {isDownloading ? "Loading..." : "Resume"}
-      </Center>
+        <span className="nav-resume-label">{isDownloading ? "Loading" : "Résumé"}</span>
+        <span className="nav-resume-icon" aria-hidden="true">
+          <svg viewBox="0 0 12 12" width="11" height="11">
+            <path d="M6 1.5v7M2.75 5.5 6 8.75 9.25 5.5M2 10.75h8" fill="none" stroke="currentColor" strokeWidth="1.2" />
+          </svg>
+        </span>
+      </a>
     </nav>
   );
 };

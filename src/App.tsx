@@ -1,47 +1,20 @@
-// @ts-nocheck
 import "animate.css/animate.min.css";
-import {
-  BackgroundVideo,
-  Frame,
-  Navbar,
-  StartScreen,
-  AppRoutes,
-} from "./components";
-import { useEffect, useState } from "react";
-import { Flex } from "@chakra-ui/react";
+import { useState } from "react";
+import { Frame, Navbar, StartScreen, AppRoutes } from "./components";
+import { IntroContext, shouldPlayIntro } from "./context/IntroContext";
+import { Cursor } from "./motion";
 
 function App() {
-  const [showStartScreen, setShowStartScreen] = useState(true);
-  const [showHome, setShowHome] = useState(false);
-
-  useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      setShowStartScreen(!showStartScreen);
-      setShowHome(!showHome);
-    }, 2500);
-
-    return () => {
-      clearTimeout(timeoutId);
-    };
-  }, []);
+  const [introDone, setIntroDone] = useState<boolean>(() => !shouldPlayIntro());
 
   return (
-    <Flex>
-      {showStartScreen ? (
-        <StartScreen />
-      ) : (
-        <Frame>
-          <BackgroundVideo />
-
-          <div className="h-[3.8rem]">
-            <Navbar />
-          </div>
-          <div className="h-auto">
-            <AppRoutes />
-          </div>
-        </Frame>
-      )}
-    </Flex>
+    <IntroContext.Provider value={introDone}>
+      <Frame navbar={<Navbar />}>
+        <AppRoutes />
+      </Frame>
+      {!introDone && <StartScreen onDone={() => setIntroDone(true)} />}
+      <Cursor />
+    </IntroContext.Provider>
   );
 }
 
