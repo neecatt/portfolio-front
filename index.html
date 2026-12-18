@@ -15,11 +15,22 @@
     <link rel="icon" href="./src/assets/icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Nijat Abdullazada Portfolio</title>
+    <script>
+      // Set the saved theme before the first paint so light mode never flashes dark.
+      (function () {
+        var theme = "dark";
+        try {
+          var stored = localStorage.getItem("theme");
+          var vice = stored === "vice" && localStorage.getItem("vice-unlocked") === "1";
+          if (location.pathname.indexOf("/admin") !== 0 && (stored === "light" || vice)) theme = stored;
+        } catch (error) {}
+        document.documentElement.dataset.scheme = theme;
+      })();
+    </script>
+    <style>html, body { background: #000; } html[data-scheme="light"], html[data-scheme="light"] body { background: #e7e7e5; } html[data-scheme="vice"], html[data-scheme="vice"] body { background: #12061f; }</style>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-    <!-- Add this before the closing </body> tag -->
-    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
   </body>
 </html>

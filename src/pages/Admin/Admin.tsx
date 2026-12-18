@@ -1,461 +1,118 @@
-// @ts-nocheck
-import React, { useState, useRef, useEffect } from "react";
-import { Box, Flex, useDisclosure, useToast } from "@chakra-ui/react";
-import {
-  AdminSidebar,
-  AdminDashboard,
-  ExperienceForm,
-  ExperienceList,
-  ProjectForm,
-  ProjectList,
-  EditExperienceModal,
-  EditProjectModal,
-  DeleteConfirmationDialog,
-  ResumeForm,
-} from "../../components/Admin";
-import { TJob } from "../../types/job.type";
-import { TProject } from "../../types/project.type";
-import { useApi } from "../../hooks/useApi";
-import { useForm } from "../../hooks/useForm";
+import { useCallback } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { EducationSection } from "../../components/Admin/EducationSection";
+import { ExperienceSection } from "../../components/Admin/ExperienceSection";
+import { Overview, TAdminTab } from "../../components/Admin/Overview";
+import { ProjectsSection } from "../../components/Admin/ProjectsSection";
+import { PasskeysSection } from "../../components/Admin/PasskeysSection";
+import { ResumeSection } from "../../components/Admin/ResumeSection";
+import { ToastProvider, TLoad } from "../../components/Admin/ui";
+import { useCollection } from "../../components/Admin/useCollection";
+import { useAuth } from "../../context/AuthContext";
+import { apiService } from "../../services/api.service";
+import { passkeyService } from "../../services/passkey.service";
+import "./Admin.css";
 
-const Admin: React.FC = () => {
-  const [activeSection, setActiveSection] = useState<string>("dashboard");
-  const [techInput, setTechInput] = useState("");
-  const [currentItemId, setCurrentItemId] = useState<string>("");
+const TABS: { id: TAdminTab; label: string }[] = [
+  { id: "overview", label: "Overview" },
+  { id: "projects", label: "Projects" },
+  { id: "experience", label: "Experience" },
+  { id: "education", label: "Education" },
+  { id: "resume", label: "Résumé" },
+  { id: "passkeys", label: "Passkeys" },
+];
 
+const isTab = (value: string | null): value is TAdminTab =>
+  TABS.some((tab) => tab.id === value);
 
-  const toast = useToast();
+// Stable fetchers, so each collection loads once.
+const fetchProjects = () => apiService.getProjects();
+const fetchExperiences = () => apiService.getExperiences();
+const fetchEducation = () => apiService.getEducation();
+const fetchResumes = () => apiService.getResumes();
+const fetchPasskeys = () => passkeyService.list();
 
-  const {
-    experiencesState,
-    projectsState,
-    fetchExperiences,
-    fetchProjects,
-    createExperience,
-    createProject,
-    updateExperience,
-    updateProject,
-    reorderExperiences,
-    deleteExperience,
-    deleteProject,
+const countLabel = (load: TLoad<unknown>) =>
+  load.status === "ready" ? String(load.items.length) : null;
 
-  } = useApi();
+const Admin = () => {
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const { logout } = useAuth();
+  const tabParam = params.get("tab");
+  const active: TAdminTab = isTab(tabParam) ? tabParam : "overview";
 
-  const experiences = experiencesState.data || [];
-  const projects = projectsState.data || [];
+  const projects = useCollection(fetchProjects, "Projects");
+  const experiences = useCollection(fetchExperiences, "Experience");
+  const education = useCollection(fetchEducation, "Education");
+  const resumes = useCollection(fetchResumes, "The résumé");
+  const passkeys = useCollection(fetchPasskeys, "Passkeys");
 
-  const {
-    formData: experienceForm,
-    handleChange: handleExperienceChange,
-    handleSubmit: submitExperience,
-    resetForm: resetExperienceForm,
-    setFormData: setExperienceForm,
-  } = useForm<TJob>({
-    initialValues: {
-      jobTitle: "",
-      companyName: "",
-      date: "",
-      description: [],
-      latest: false,
-    },
-    onSubmit: async (data) => {
-      await createExperience(data);
-      toast({
-        title: "Experience added successfully",
-        status: "success",
-        duration: 3000,
-        isClosable: true,
-      });
+  const tabHref = useCallback(
+    (tab: TAdminTab, extra?: string) =>
+      `/admin?tab=${tab}${extra ? `&${extra}` : ""}`,
+    []
+  );
 
-      resetExperienceForm();
-    },
-  });
-
-  const {
-    formData: projectForm,
-    resetForm: resetProjectForm,
-    setFormData: setProjectForm,
-  } = useForm<TProject>({
-    initialValues: {
-      title: "",
-      description: "",
-      githubLink: "",
-      websiteLink: "",
-      techStack: [],
-      category: "Full-Stack",
-    },
-    onSubmit: async (data) => {},
-  });
-
-  const {
-    isOpen: isEditExpOpen,
-    onOpen: onEditExpOpen,
-    onClose: onEditExpClose,
-  } = useDisclosure();
-  const {
-    isOpen: isEditProjOpen,
-    onOpen: onEditProjOpen,
-    onClose: onEditProjClose,
-  } = useDisclosure();
-  const {
-    isOpen: isDeleteExpOpen,
-    onOpen: onDeleteExpOpen,
-    onClose: onDeleteExpClose,
-  } = useDisclosure();
-  const {
-    isOpen: isDeleteProjOpen,
-    onOpen: onDeleteProjOpen,
-    onClose: onDeleteProjClose,
-  } = useDisclosure();
-
-  const cancelExpRef = useRef<HTMLButtonElement>(null);
-  const cancelProjRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    const loadData = async () => {
-      try {
-        const [experienceResult, projectResult] =
-    await Promise.allSettled([
-      fetchExperiences(),
-      fetchProjects(),
-    ]);
-
-        if (
-          experienceResult.status === "rejected" ||
-          projectResult.status === "rejected"
-        ) {
-          toast({
-            title: "Some data could not be loaded",
-            status: "warning",
-            duration: 3000,
-            isClosable: true,
-          });
-        }
-      } catch (error) {
-        console.error("Failed to load data:", error);
-      }
-    };
-    loadData();
-  }, []);
-
-  const handleProjectChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
-  ) => {
-    const { name, value } = e.target;
-    setProjectForm((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+  const counts: Partial<Record<TAdminTab, string | null>> = {
+    projects: countLabel(projects.load),
+    experience: countLabel(experiences.load),
+    education: countLabel(education.load),
+    passkeys: countLabel(passkeys.load),
   };
 
-  const addTechItem = () => {
-    if (techInput.trim()) {
-      const newTech = techInput.trim();
-      if (
-        !projectForm.techStack.some(
-          (tech) => (typeof tech === "string" ? tech : tech.name) === newTech
-        )
-      ) {
-        setProjectForm((prev) => ({
-          ...prev,
-          techStack: [...prev.techStack, newTech],
-        }));
-        setTechInput("");
-      }
-    }
-  };
-
-  const removeTechItem = (item: string) => {
-    setProjectForm((prev) => ({
-      ...prev,
-      techStack: prev.techStack.filter(
-        (tech) => (typeof tech === "string" ? tech : tech.name) !== item
-      ),
-    }));
-  };
-
-  const submitProject = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      const formattedProject = {
-        ...projectForm,
-        techStack: projectForm.techStack.map((tech) =>
-          typeof tech === "string" ? tech : tech.name
-        ),
-      };
-
-      const createdProject = await createProject(formattedProject);
-
-      resetProjectForm();
-      setTechInput("");
-
-      toast({
-        title: "Project added successfully",
-        status: "success",
-        duration: 3000,
-        isClosable: true,
-      });
-
-      setTimeout(() => {
-        fetchProjects().catch((fetchError) => {
-          console.error("Error fetching updated projects:", fetchError);
-        });
-      }, 500);
-
-      return createdProject;
-    } catch (error) {
-      console.error("Failed to create project:", error);
-      toast({
-        title: "Error adding project",
-        description: "Please try again later",
-        status: "error",
-        duration: 3000,
-        isClosable: true,
-      });
-    }
-  };
-
-  const handleEditExperience = (exp: TJob, id: string) => {
-    setExperienceForm(exp);
-    setCurrentItemId(id);
-    onEditExpOpen();
-  };
-
-  const handleEditProject = (proj: TProject, id: string) => {
-    setProjectForm(proj);
-    setCurrentItemId(id);
-    onEditProjOpen();
-  };
-
-  const handleUpdateExperience = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      await updateExperience(currentItemId, experienceForm);
-
-      onEditExpClose();
-
-      await fetchExperiences();
-
-      resetExperienceForm();
-
-      toast({
-        title: "Experience updated successfully",
-        status: "success",
-        duration: 3000,
-        isClosable: true,
-      });
-    } catch (error) {
-      console.error("Failed to update experience:", error);
-      toast({
-        title: "Error updating experience",
-        description: "Please try again later",
-        status: "error",
-        duration: 3000,
-        isClosable: true,
-      });
-    }
-  };
-
-  const handleUpdateProject = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      const formattedProject = {
-        ...projectForm,
-        techStack: projectForm.techStack.map((tech) =>
-          typeof tech === "string" ? tech : tech.name
-        ),
-      };
-
-      await updateProject(currentItemId, formattedProject);
-
-      onEditProjClose();
-
-      await fetchProjects();
-
-      resetProjectForm();
-      setTechInput("");
-
-      toast({
-        title: "Project updated successfully",
-        status: "success",
-        duration: 3000,
-        isClosable: true,
-      });
-    } catch (error) {
-      console.error("Failed to update project:", error);
-      toast({
-        title: "Error updating project",
-        description: "Please try again later",
-        status: "error",
-        duration: 3000,
-        isClosable: true,
-      });
-    }
-  };
-
-  const handleDeleteExperienceConfirm = (id: number | string) => {
-    setCurrentItemId(typeof id === "number" ? id.toString() : id);
-    onDeleteExpOpen();
-  };
-
-  const handleDeleteProjectConfirm = (id: number | string) => {
-    setCurrentItemId(typeof id === "number" ? id.toString() : id);
-    onDeleteProjOpen();
-  };
-
-  const handleDeleteExperience = async () => {
-    try {
-      await deleteExperience(currentItemId);
-
-      onDeleteExpClose();
-
-      await fetchExperiences();
-
-      toast({
-        title: "Experience deleted successfully",
-        status: "success",
-        duration: 3000,
-        isClosable: true,
-      });
-    } catch (error) {
-      console.error("Failed to delete experience:", error);
-      toast({
-        title: "Error deleting experience",
-        description: "Please try again later",
-        status: "error",
-        duration: 3000,
-        isClosable: true,
-      });
-    }
-  };
-
-  const handleDeleteProject = async () => {
-    try {
-      await deleteProject(currentItemId);
-
-      onDeleteProjClose();
-
-      await fetchProjects();
-
-      toast({
-        title: "Project deleted successfully",
-        status: "success",
-        duration: 3000,
-        isClosable: true,
-      });
-    } catch (error) {
-      console.error("Failed to delete project:", error);
-      toast({
-        title: "Error deleting project",
-        description: "Please try again later",
-        status: "error",
-        duration: 3000,
-        isClosable: true,
-      });
-    }
+  const signOut = () => {
+    logout();
+    navigate("/admin/login", { replace: true });
   };
 
   return (
-    <Box color="white" h="calc(100vh - 3.8rem)" position="relative">
-      <Flex direction={{ base: "column", lg: "row" }} h="100%">
-        <Box h="100%" position="sticky" top="0">
-          <AdminSidebar
-            activeSection={activeSection}
-            setActiveSection={setActiveSection}
-          />
-        </Box>
+    <ToastProvider>
+      <div className="admin">
+        <aside className="admin-rail">
+          <p className="admin-rail-title mono">
+            <span className="admin-rail-dot" aria-hidden="true" /> Control room
+          </p>
+          <nav aria-label="Admin sections">
+            <ul className="admin-tabs">
+              {TABS.map((tab, index) => (
+                <li key={tab.id}>
+                  <Link
+                    to={tabHref(tab.id)}
+                    className="admin-tab"
+                    aria-current={active === tab.id ? "page" : undefined}
+                  >
+                    <span className="admin-tab-index mono">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="admin-tab-label">{tab.label}</span>
+                    {counts[tab.id] && <span className="admin-tab-count mono">{counts[tab.id]}</span>}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <button type="button" className="admin-signout mono" onClick={signOut}>
+            Sign out
+          </button>
+        </aside>
 
-        <Box flex="1" minH={0} p={6} overflowY="auto" maxH="calc(100vh - 3.8rem)" pb={12}>
-          {activeSection === "dashboard" && (
-            <AdminDashboard
-              experiences={experiences}
+        <main className="admin-main">
+          {active === "overview" && (
+            <Overview
               projects={projects}
+              experiences={experiences}
+              education={education}
+              resumes={resumes}
+              tabHref={tabHref}
             />
           )}
-
-          {activeSection === "experience" && (
-            <Box>
-              <ExperienceForm
-                experienceForm={experienceForm}
-                handleExperienceChange={handleExperienceChange}
-                submitExperience={submitExperience}
-                setExperienceForm={setExperienceForm}
-              />
-              <ExperienceList
-                experiences={experiences}
-                handleEditExperience={(exp: TJob, id: number) => handleEditExperience(exp, id.toString())}
-                handleDeleteExperience={handleDeleteExperienceConfirm}
-                reorderExperiences={reorderExperiences}
-              />
-            </Box>
-          )}
-
-          {activeSection === "projects" && (
-            <Box>
-              <ProjectForm
-                projectForm={projectForm}
-                techInput={techInput}
-                handleProjectChange={handleProjectChange}
-                setTechInput={setTechInput}
-                addTechItem={addTechItem}
-                removeTechItem={removeTechItem}
-                submitProject={submitProject}
-              />
-              <ProjectList
-                projects={projects}
-                handleEditProject={(proj: TProject, id: number) => handleEditProject(proj, id.toString())}
-                handleDeleteProject={handleDeleteProjectConfirm}
-              />
-            </Box>
-          )}
-
-          {activeSection === "resume" && (
-            <Box>
-              <ResumeForm />
-            </Box>
-          )}
-
-        </Box>
-      </Flex>
-
-      <EditExperienceModal
-        isOpen={isEditExpOpen}
-        onClose={onEditExpClose}
-        experienceForm={experienceForm}
-        handleExperienceChange={handleExperienceChange}
-        updateExperience={handleUpdateExperience}
-      />
-
-      <EditProjectModal
-        isOpen={isEditProjOpen}
-        onClose={onEditProjClose}
-        projectForm={projectForm}
-        techInput={techInput}
-        handleProjectChange={handleProjectChange}
-        setTechInput={setTechInput}
-        addTechItem={addTechItem}
-        removeTechItem={removeTechItem}
-        updateProject={handleUpdateProject}
-      />
-
-      <DeleteConfirmationDialog
-        isOpen={isDeleteExpOpen}
-        onClose={onDeleteExpClose}
-        onDelete={handleDeleteExperience}
-        title="Delete Experience"
-        cancelRef={cancelExpRef}
-      />
-
-      <DeleteConfirmationDialog
-        isOpen={isDeleteProjOpen}
-        onClose={onDeleteProjClose}
-        onDelete={handleDeleteProject}
-        title="Delete Project"
-        cancelRef={cancelProjRef}
-      />
-    </Box>
+          {active === "projects" && <ProjectsSection key={params.get("new") ?? "list"} projects={projects} />}
+          {active === "experience" && <ExperienceSection experiences={experiences} />}
+          {active === "education" && <EducationSection education={education} />}
+          {active === "resume" && <ResumeSection resumes={resumes} />}
+          {active === "passkeys" && <PasskeysSection passkeys={passkeys} />}
+        </main>
+      </div>
+    </ToastProvider>
   );
 };
 

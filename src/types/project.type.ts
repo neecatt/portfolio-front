@@ -15,7 +15,9 @@ export type TProject = {
   solution?: string;
   outcomes?: string[];
   metrics?: Record<string, string | number> | null;
-  thumbnail?: string;
+  thumbnail?: string | null;
+  /** Computed by the API: a signed or external URL for `thumbnail`. */
+  thumbnailUrl?: string | null;
   media?: TProjectMedia[];
 };
 

@@ -1,47 +1,32 @@
-// @ts-nocheck
 import "animate.css/animate.min.css";
-import {
-  BackgroundVideo,
-  Frame,
-  Navbar,
-  StartScreen,
-  AppRoutes,
-} from "./components";
-import { useEffect, useState } from "react";
-import { Flex } from "@chakra-ui/react";
+import { useState } from "react";
+import { Frame, Navbar, StartScreen, AppRoutes } from "./components";
+import ThemeSwitch from "./components/ThemeSwitch";
+import { WormholeProvider } from "./components/Wormhole";
+import { IntroContext, shouldPlayIntro } from "./context/IntroContext";
+import { ThemeProvider } from "./context/ThemeContext";
+import CheatCodes from "./vice/CheatCodes";
+import ViceBanner from "./vice/ViceBanner";
+import { Cursor } from "./motion";
 
 function App() {
-  const [showStartScreen, setShowStartScreen] = useState(true);
-  const [showHome, setShowHome] = useState(false);
-
-  useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      setShowStartScreen(!showStartScreen);
-      setShowHome(!showHome);
-    }, 2500);
-
-    return () => {
-      clearTimeout(timeoutId);
-    };
-  }, []);
+  const [introDone, setIntroDone] = useState<boolean>(() => !shouldPlayIntro());
 
   return (
-    <Flex>
-      {showStartScreen ? (
-        <StartScreen />
-      ) : (
-        <Frame>
-          <BackgroundVideo />
-
-          <div className="h-[3.8rem]">
-            <Navbar />
-          </div>
-          <div className="h-auto">
+    <ThemeProvider>
+      <IntroContext.Provider value={introDone}>
+        <WormholeProvider>
+          <Frame navbar={<Navbar />}>
             <AppRoutes />
-          </div>
-        </Frame>
-      )}
-    </Flex>
+          </Frame>
+          <ThemeSwitch />
+          <CheatCodes />
+          <ViceBanner />
+          {!introDone && <StartScreen onDone={() => setIntroDone(true)} />}
+          <Cursor />
+        </WormholeProvider>
+      </IntroContext.Provider>
+    </ThemeProvider>
   );
 }
 

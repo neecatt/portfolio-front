@@ -1,68 +1,29 @@
-.timeline-container {
-    overflow-y: auto;
-    scroll-behavior: smooth;
-    padding-right: 1rem;
-    height: 100%;
-}
+.page-narrow { max-width: 52rem; }
 
-.jobsList {
-    position: relative;
-    max-width: 800px;
-    width: 100%;
-    margin: 0 auto;
-    padding-left: 3rem;
-}
+.timeline { position: relative; padding-left: 2.75rem; }
+.timeline-track { position: absolute; top: 0; bottom: 0; left: 11px; width: 2px; background: rgba(var(--ink-rgb), .08); }
+.timeline-fill { width: 100%; height: 100%; background: linear-gradient(to bottom, rgba(var(--accent-rgb), .55), var(--accent)); transform-origin: top; }
+.timeline-list { display: flex; flex-direction: column; gap: 1.5rem; margin: 0; padding: 0; list-style: none; }
+.timeline-skeleton { height: 12rem; }
 
-.jobsList::before {
-    content: '';
-    position: absolute;
-    left: 12px;
-    top: 0;
-    height: 100%;
-    width: 2px;
-    background: linear-gradient(
-        to bottom,
-        transparent 0%,
-        #319880 15%,
-        #319880 85%,
-        transparent 100%
-    );
-}
+.timeline-item { position: relative; }
+.timeline-dot { position: absolute; top: 1.9rem; left: calc(-2.75rem + 5px); width: 14px; height: 14px; border: 2px solid rgba(var(--ink-rgb), .25); border-radius: 999px; background: var(--bg); transition: border-color .4s ease, background .4s ease, box-shadow .4s ease; }
+.is-reached .timeline-dot { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .15), 0 0 14px rgba(var(--accent-rgb), .6); animation: dot-pop .6s var(--ease-out); }
+@keyframes dot-pop { 0% { transform: scale(1); } 40% { transform: scale(1.5); } 100% { transform: scale(1); } }
 
-.timeline-item {
-    position: relative;
-    width: 100%;
-    margin-bottom: 1.5rem;  
-}
+.timeline-card { padding: 1.5rem; border: 1px solid var(--line); background: rgba(var(--ink-rgb), .03); transition: border-color .3s ease, background .3s ease; }
+.timeline-card:hover { border-color: rgba(var(--accent-rgb), .35); background: rgba(var(--ink-rgb), .045); }
+.timeline-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+.timeline-meta time { font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
+.timeline-role { margin: .75rem 0 .2rem; font-size: 1.35rem; font-weight: 300; line-height: 1.3; color: var(--text-strong); }
+.timeline-company { margin: 0 0 1rem; font-size: .95rem; color: var(--accent); }
+.timeline-points { margin: 0; padding: 0; list-style: none; }
+.timeline-points li { display: flex; gap: .7rem; padding: .35rem 0; font-size: .92rem; line-height: 1.6; color: var(--muted); }
+.timeline-points li::before { content: "—"; color: var(--accent); font-family: var(--mono); }
+.timeline-points-text { margin: 0; font-size: .92rem; line-height: 1.6; color: var(--muted); }
 
-.timeline-item::before {
-    content: '';
-    position: absolute;
-    left: -2.4rem;
-    top: 2.5rem;
-    width: 12px;
-    height: 12px;
-    background-color: #319880;
-    border: 2px solid black;
-    border-radius: 50%;
-    transform: translateY(-50%);
-    z-index: 1;
-    transition: all 0.3s ease;
-}
-
-.timeline-item:hover::before {
-    transform: translateY(-50%) scale(1.2);
-    box-shadow: 0 0 10px rgba(49, 152, 128, 0.5);
-}
-
-@media (max-width: 768px) {
-    .jobsList {
-        padding-left: 2rem;
-    }
-
-    .timeline-item::before {
-        left: -1.9rem;
-        width: 10px;
-        height: 10px;
-    }
+@media (max-width: 639px) {
+  .timeline { padding-left: 2rem; }
+  .timeline-track { left: 7px; }
+  .timeline-dot { left: calc(-2rem + 1px); width: 12px; height: 12px; }
 }

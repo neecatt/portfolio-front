@@ -1,25 +1,29 @@
 import { apiService } from "./api.service";
 
 export interface IS3Service {
-  uploadToS3(file: File): Promise<string>;
+  uploadToS3(file: File, key?: string): Promise<string>;
   getSignedUrl(key: string): Promise<string>;
 }
 
 export class S3Service implements IS3Service {
-  async uploadToS3(file: File): Promise<string> {
+  /** Uploads `file` and returns its storage key (`key`, or the file name). */
+  async uploadToS3(file: File, key: string = file.name): Promise<string> {
     try {
       const response = await apiService.get<{ url: string }>(
-        `s3/presigned-url?filename=${encodeURIComponent(file.name)}&type=${encodeURIComponent(file.type)}`
+        `s3/presigned-url?filename=${encodeURIComponent(key)}&type=${encodeURIComponent(file.type)}`
       );
       const { url } = response;
 
-      await fetch(url, {
+      const upload = await fetch(url, {
         method: "PUT",
         headers: { "Content-Type": file.type },
         body: file,
       });
+      if (!upload.ok) {
+        throw new Error(`Upload failed with status ${upload.status}`);
+      }
 
-      return file.name;
+      return key;
     } catch (error) {
       console.error("Error uploading file to R2:", error);
       throw new Error("Failed to upload file to R2");
