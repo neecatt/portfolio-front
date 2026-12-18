@@ -18,6 +18,7 @@ import {
 import { site } from "../../../content/site";
 import { useIntroDone } from "../../../context/IntroContext";
 import { useScrollContainer } from "../../../context/ScrollContainerContext";
+import { useTheme } from "../../../context/ThemeContext";
 import { useSmoothScroll } from "../../../context/SmoothScrollContext";
 import {
   EASE_OUT,
@@ -350,6 +351,7 @@ const Hero = () => {
   const largeScreen = useMediaQuery("(min-width: 768px)");
   const pageVisible = usePageVisible();
   const [webgl] = useState(supportsWebGL);
+  const { theme } = useTheme();
   const pointer = useRef<THeroPointer>({ x: 0, y: 0, inside: false });
   const [gravity, setGravity] = useState<TGravityState | null>(null);
   const unlocked = useRef(false);
@@ -406,6 +408,7 @@ const Hero = () => {
                 active={inView && pageVisible}
                 reduceMotion={reduceMotion}
                 dense={largeScreen && finePointer}
+                light={theme === "light"}
                 unlocked={unlocked}
                 onGravityChange={setGravity}
               />

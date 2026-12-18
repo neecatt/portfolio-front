@@ -30,7 +30,7 @@ const Socials = ({ variant = "fixed", size = 30 }: TSocialsProps) => (
           rel="noreferrer"
           aria-label={social.label}
         >
-          <Icon color="white" size={size} />
+          <Icon color="currentColor" size={size} />
         </a>
       );
     })}

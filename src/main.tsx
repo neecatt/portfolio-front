@@ -12,8 +12,8 @@ const theme = extendTheme({
   styles: {
     global: {
       body: {
-        bg: "black",
-        color: "white",
+        bg: "var(--bg)",
+        color: "var(--text)",
         width: "100%",
         height: "100%",
         margin: "0",

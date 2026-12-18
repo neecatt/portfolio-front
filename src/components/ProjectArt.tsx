@@ -79,14 +79,14 @@ const ProjectArt = ({ seed, className }: TProjectArtProps) => {
     >
       <defs>
         <pattern id={`dots-${id}`} width="8" height="8" patternUnits="userSpaceOnUse">
-          <circle cx="1" cy="1" r="0.35" fill="rgba(255,255,255,0.12)" />
+          <circle cx="1" cy="1" r="0.35" style={{ fill: "rgba(var(--ink-rgb), 0.12)" }} />
         </pattern>
         <radialGradient id={`glow-${id}`} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#64ffda" stopOpacity="0.22" />
-          <stop offset="100%" stopColor="#64ffda" stopOpacity="0" />
+          <stop offset="0%" style={{ stopColor: "var(--accent)" }} stopOpacity="0.22" />
+          <stop offset="100%" style={{ stopColor: "var(--accent)" }} stopOpacity="0" />
         </radialGradient>
       </defs>
-      <rect width={WIDTH} height={HEIGHT} fill="#05080a" />
+      <rect width={WIDTH} height={HEIGHT} style={{ fill: "var(--media-bg)" }} />
       <rect width={WIDTH} height={HEIGHT} fill={`url(#dots-${id})`} />
       <circle
         cx={nodes[hub].x}
@@ -101,7 +101,7 @@ const ProjectArt = ({ seed, className }: TProjectArtProps) => {
           y1={nodes[a].y}
           x2={nodes[b].x}
           y2={nodes[b].y}
-          stroke="#64ffda"
+          style={{ stroke: "var(--accent)" }}
           strokeOpacity="0.28"
           strokeWidth="0.4"
         />
@@ -112,7 +112,7 @@ const ProjectArt = ({ seed, className }: TProjectArtProps) => {
           cx={node.x}
           cy={node.y}
           r={index === hub ? node.r + 1.2 : node.r}
-          fill={index === hub ? "#ffffff" : "#64ffda"}
+          style={{ fill: index === hub ? "var(--text-strong)" : "var(--accent)" }}
           fillOpacity={index === hub ? 0.9 : 0.7}
         />
       ))}
@@ -121,7 +121,7 @@ const ProjectArt = ({ seed, className }: TProjectArtProps) => {
         cy={nodes[hub].y}
         r="5.5"
         fill="none"
-        stroke="#64ffda"
+        style={{ stroke: "var(--accent)" }}
         strokeOpacity="0.5"
         strokeWidth="0.4"
       />

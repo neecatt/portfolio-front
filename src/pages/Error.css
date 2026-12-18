@@ -1,7 +1,7 @@
 .lost { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: 3rem; min-height: calc(100svh - 2 * var(--frame-inset) - 2px); }
 .lost-cta { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; gap: .6rem; margin-top: 2.25rem; padding: .85rem 1.4rem; border: 1px solid var(--accent); color: var(--accent); font: 500 .72rem/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; text-decoration: none; transition: color .35s var(--ease-out); }
 .lost-cta::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease-out); }
-.lost-cta:hover, .lost-cta:focus-visible { color: #041014; }
+.lost-cta:hover, .lost-cta:focus-visible { color: var(--on-accent); }
 .lost-cta:hover::before, .lost-cta:focus-visible::before { transform: scaleX(1); }
 .tesseract-wrap { width: 100%; max-width: 26rem; justify-self: center; }
 .tesseract { display: block; width: 100%; overflow: visible; stroke: var(--accent); stroke-width: .8; }

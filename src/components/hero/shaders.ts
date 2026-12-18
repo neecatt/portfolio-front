@@ -181,6 +181,7 @@ void main() {
 export const fragmentShader = /* glsl */ `
 uniform vec3 uColor;
 uniform vec3 uHotColor;
+uniform float uOpacity;
 varying float vAlpha;
 varying float vHeat;
 
@@ -188,7 +189,7 @@ void main() {
   vec2 c = gl_PointCoord - 0.5;
   float r = length(c);
   if (r > 0.5) discard;
-  float alpha = smoothstep(0.5, 0.05, r) * vAlpha;
+  float alpha = smoothstep(0.5, 0.05, r) * vAlpha * uOpacity;
   gl_FragColor = vec4(mix(uColor, uHotColor, vHeat), alpha);
 }
 `;

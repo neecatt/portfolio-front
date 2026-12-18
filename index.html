@@ -15,7 +15,17 @@
     <link rel="icon" href="./src/assets/icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Nijat Abdullazada Portfolio</title>
-    <style>html, body { background: #000; }</style>
+    <script>
+      // Set the saved theme before the first paint so light mode never flashes dark.
+      (function () {
+        var theme = "dark";
+        try {
+          if (localStorage.getItem("theme") === "light" && location.pathname.indexOf("/admin") !== 0) theme = "light";
+        } catch (error) {}
+        document.documentElement.dataset.scheme = theme;
+      })();
+    </script>
+    <style>html, body { background: #000; } html[data-scheme="light"], html[data-scheme="light"] body { background: #e7e7e5; }</style>
   </head>
   <body>
     <div id="root"></div>
