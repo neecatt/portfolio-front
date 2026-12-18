@@ -1,132 +1,73 @@
-// @ts-nocheck
-import { Box, Container, Spinner, Flex, Text } from "@chakra-ui/react";
+import { useRef } from "react";
+import { motion, useReducedMotion, useScroll } from "framer-motion";
 import { TimelineStep } from "../../components";
+import { site } from "../../content/site";
+import { useScrollContainer } from "../../context/ScrollContainerContext";
+import { useExperiences } from "../../hooks/usePortfolioData";
+import { Reveal, ScrambleText } from "../../motion";
 import { TJob } from "../../types/job.type";
-import { useEffect, useState, useRef } from "react";
-import getExperiences from "../../api/getExperiences";
 import "./Experience.css";
 
-const Experience = () => {
-  const [jobs, setJobs] = useState<TJob[]>([]);
-  const [isVisible, setIsVisible] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const fetchExperiences = async () => {
-      try {
-        setLoading(true);
-        const data = await getExperiences();
-        setJobs(data);
-        setError(null);
-      } catch (err) {
-        console.error("Error fetching experiences:", err);
-        setError("Failed to load experiences. Please try again later.");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchExperiences();
-  }, []);
-
-  useEffect(() => {
-    setIsVisible(true);
-    return () => setIsVisible(false);
-  }, []);
-
-  if (loading) {
-    return (
-      <Flex 
-        justifyContent="center" 
-        alignItems="center" 
-        width="100%" 
-        height="100vh"
-        className="animate__animated animate__fadeIn"
-      >
-        <Spinner 
-          thickness="4px"
-          speed="0.65s"
-          emptyColor="gray.200"
-          color="#64ffda"
-          size="xl"
-        />
-      </Flex>
-    );
-  }
-
-  if (error) {
-    return (
-      <Flex 
-        justifyContent="center" 
-        alignItems="center" 
-        width="100%" 
-        height="100vh"
-        flexDirection="column"
-        className="animate__animated animate__fadeIn"
-      >
-        <Text color="red.400" fontSize="xl" mb={4}>{error}</Text>
-        <Text color="gray.400">Please check your connection and try again.</Text>
-      </Flex>
-    );
-  }
+/** Mounted only once there is data, so the scroll target exists when measured. */
+const Timeline = ({ jobs }: { jobs: TJob[] }) => {
+  const scrollRef = useScrollContainer();
+  const listRef = useRef<HTMLOListElement>(null);
+  const reduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    container: scrollRef,
+    target: listRef,
+    offset: ["start 75%", "end 55%"],
+  });
 
   return (
-    <Container 
-      maxW={{ base: "container.lg", "2xl": "container.xl" }}
-      px={{ base: 4, lg: 8, "2xl": 12 }}
-      h="100vh"
-      position="relative"
-      overflow="hidden"
-      pt={{ base: 16, md: 24 }}
-      pb={8}
-      className={`${isVisible ? 'animate__animated animate__fadeIn' : ''}`}
-      style={{ 
-        visibility: isVisible ? 'visible' : 'hidden',
-        animationDelay: '100ms' 
-      }}
-    >
-      <Box 
-        className="timeline-container"
-        h="100%"
-        overflowY="auto"
-        css={{
-          '&::-webkit-scrollbar': {
-            display: 'none'
-          },
-          msOverflowStyle: 'none',
-          scrollbarWidth: 'none'
-        }}
-      >
-        <Box 
-          className="jobsList"
-          minH="100%"
-          display="flex"
-          flexDirection="column"
-          justifyContent="flex-start"
-          gap={6}
-          pb={16}
-        >
-          {jobs.length > 0 ? (
-            jobs.map((job: TJob, index: number) => (
-              <Box
-                key={index}
-                className="timeline-item"
-                flex="0 0 auto"
-                minH="fit-content"
-              >
-                <TimelineStep job={job} />
-              </Box>
-            ))
-          ) : (
-            <Flex justifyContent="center" alignItems="center" h="200px">
-              <Text color="gray.400">No experience data available.</Text>
-            </Flex>
-          )}
-        </Box>
-      </Box>
-    </Container>
+    <div className="timeline">
+      <div className="timeline-track" aria-hidden="true">
+        <motion.div
+          className="timeline-fill"
+          style={{ scaleY: reduceMotion ? 1 : scrollYProgress }}
+        />
+      </div>
+      <ol ref={listRef} className="timeline-list">
+        {jobs.map((job) => (
+          <TimelineStep key={job.id ?? `${job.companyName}-${job.jobTitle}`} job={job} />
+        ))}
+      </ol>
+    </div>
+  );
+};
+
+const Experience = () => {
+  const experiences = useExperiences();
+
+  return (
+    <div className="page page-narrow">
+      <Reveal className="page-head">
+        <p className="section-eyebrow">03 — Experience</p>
+        <h1 className="page-title">
+          <ScrambleText text={site.pages.experience.title} trigger="mount" duration={800} />
+        </h1>
+        <p className="section-lede">{site.pages.experience.lede}</p>
+      </Reveal>
+
+      {experiences.loading && (
+        <div className="skeleton-list" role="status">
+          {[0, 1, 2].map((item) => (
+            <span key={item} className="skeleton timeline-skeleton" />
+          ))}
+          <span className="sr-only">Loading experience</span>
+        </div>
+      )}
+      {experiences.error && (
+        <p className="section-error">
+          {experiences.error} Please check your connection and try again.
+        </p>
+      )}
+      {!experiences.loading && !experiences.error && experiences.data.length === 0 && (
+        <p className="section-empty">No experience data available.</p>
+      )}
+
+      {experiences.data.length > 0 && <Timeline jobs={experiences.data} />}
+    </div>
   );
 };
 
