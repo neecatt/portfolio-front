@@ -1,130 +1,77 @@
-// @ts-nocheck
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import {
-  Box,
-  Flex,
-  Heading,
-  FormControl,
-  FormLabel,
-  Input,
-  Button,
-  useToast,
-} from '@chakra-ui/react';
-import { useAuth } from '../../context/AuthContext';
+import { FormEvent, useState } from "react";
+import { Navigate, useNavigate } from "react-router-dom";
+import { Field } from "../../components/Admin/ui";
+import { useAuth } from "../../context/AuthContext";
+import "./Admin.css";
 
-const Login: React.FC = () => {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const { login } = useAuth();
+const Login = () => {
+  const { isAuthenticated, login } = useAuth();
   const navigate = useNavigate();
-  const toast = useToast();
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-    
+  if (isAuthenticated) return <Navigate to="/admin" replace />;
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    setError(null);
     try {
-      const success = await login(username, password);
-      
-      if (success) {
-        toast({
-          title: 'Login successful',
-          status: 'success',
-          duration: 3000,
-          isClosable: true,
-        });
-        navigate('/admin');
+      if (await login(username, password)) {
+        navigate("/admin", { replace: true });
       } else {
-        toast({
-          title: 'Invalid credentials',
-          description: 'Please check your username and password',
-          status: 'error',
-          duration: 3000,
-          isClosable: true,
-        });
+        setError("That username and password don't match.");
       }
-    } catch (error) {
-      toast({
-        title: 'Login failed',
-        description: 'An error occurred during login',
-        status: 'error',
-        duration: 3000,
-        isClosable: true,
-      });
     } finally {
-      setIsLoading(false);
+      setBusy(false);
     }
   };
 
   return (
-    <Flex 
-      minH="calc(100vh - 3.8rem)" 
-      align="center" 
-      justify="center"
-      color="white"
-    >
-      <Box 
-        w="100%" 
-        maxW="400px" 
-        p={6} 
-        borderRadius="md" 
-        bg="whiteAlpha.50"
-        backdropFilter="blur(10px)"
-        border="1px solid"
-        borderColor="whiteAlpha.200"
-      >
-        <Heading size="lg" mb={6} textAlign="center" color="#64ffda">
-          Admin Login
-        </Heading>
-        
-        <Box as="form" onSubmit={handleSubmit}>
-          <FormControl mb={4}>
-            <FormLabel color="gray.300">Username</FormLabel>
-            <Input
-              type="text"
+    <div className="admin-login">
+      <form className="admin-login-card" onSubmit={submit}>
+        <div>
+          <p className="eyebrow mono">Control room</p>
+          <h1 className="admin-login-title">Sign in</h1>
+        </div>
+        <Field label="Username">
+          {({ id }) => (
+            <input
+              id={id}
+              className="admin-input"
               value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              bg="whiteAlpha.100"
-              border="1px solid"
-              borderColor="whiteAlpha.300"
-              _focus={{ borderColor: "#64ffda", boxShadow: "0 0 0 1px #64ffda" }}
-              _hover={{ borderColor: "whiteAlpha.400" }}
+              onChange={(event) => setUsername(event.target.value)}
+              autoComplete="username"
               required
+              autoFocus
             />
-          </FormControl>
-          
-          <FormControl mb={6}>
-            <FormLabel color="gray.300">Password</FormLabel>
-            <Input
+          )}
+        </Field>
+        <Field label="Password">
+          {({ id }) => (
+            <input
+              id={id}
               type="password"
+              className="admin-input"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              bg="whiteAlpha.100"
-              border="1px solid"
-              borderColor="whiteAlpha.300"
-              _focus={{ borderColor: "#64ffda", boxShadow: "0 0 0 1px #64ffda" }}
-              _hover={{ borderColor: "whiteAlpha.400" }}
+              onChange={(event) => setPassword(event.target.value)}
+              autoComplete="current-password"
               required
             />
-          </FormControl>
-          
-          <Button
-            type="submit"
-            w="100%"
-            colorScheme="teal"
-            bg="#64ffda"
-            color="black"
-            _hover={{ bg: "#52d8b9" }}
-            isLoading={isLoading}
-            loadingText="Logging in"
-          >
-            Login
-          </Button>
-        </Box>
-      </Box>
-    </Flex>
+          )}
+        </Field>
+        {error && (
+          <p className="admin-login-error" role="alert">
+            {error}
+          </p>
+        )}
+        <button type="submit" className="admin-btn is-primary" disabled={busy}>
+          {busy ? "Checking…" : "Enter"}
+        </button>
+      </form>
+    </div>
   );
 };
 

@@ -3,6 +3,7 @@ import { TProject } from "../types/project.type";
 import { TJob } from "../types/job.type";
 import { TEducation } from "../types/education.type";
 import { TProfile } from "../types/profile.type";
+import { TResume } from "../types/resume.type";
 
 export interface IHttpService {
   get<T>(url: string, config?: AxiosRequestConfig): Promise<T>;
@@ -15,6 +16,7 @@ export interface IApiService {
   getProjects(): Promise<TProject[]>;
   createProject(project: TProject): Promise<TProject>;
   updateProject(id: string, project: TProject): Promise<TProject>;
+  patchProject(id: number, patch: Partial<TProject>): Promise<TProject>;
   deleteProject(id: string): Promise<void>;
   getExperiences(): Promise<TJob[]>;
   createExperience(experience: TJob): Promise<TJob>;
@@ -25,6 +27,8 @@ export interface IApiService {
   createEducation(education: TEducation): Promise<TEducation>;
   updateEducation(id: number, education: TEducation): Promise<TEducation>;
   deleteEducation(id: number): Promise<void>;
+  getResumes(): Promise<TResume[]>;
+  createResume(link: string): Promise<TResume>;
   updateResumeUrl(id: string, url: string): Promise<void>;
   getResumeUrl(id: string): Promise<{ link: string }>;
   uploadResume(id: string, file: File): Promise<{ link: string }>;
@@ -125,6 +129,11 @@ export class ApiService extends HttpService implements IApiService {
   }
 
 
+  /** Sends only the given fields, e.g. `{ featured }` or `{ sortOrder }`. */
+  async patchProject(id: number, patch: Partial<TProject>): Promise<TProject> {
+    return this.patch<TProject, Partial<TProject>>(`/projects/${id}`, patch);
+  }
+
   async deleteProject(id: string): Promise<void> {
     return this.delete(`/projects/${id}`);
   }
@@ -163,6 +172,14 @@ export class ApiService extends HttpService implements IApiService {
 
   async deleteEducation(id: number): Promise<void> {
     return this.delete(`/education/${id}`);
+  }
+
+  public async getResumes(): Promise<TResume[]> {
+    return this.get<TResume[]>("/resume");
+  }
+
+  async createResume(link: string): Promise<TResume> {
+    return this.post<TResume, { link: string }>("/resume", { link });
   }
 
   async updateResumeUrl(id: string, url: string): Promise<void> {
