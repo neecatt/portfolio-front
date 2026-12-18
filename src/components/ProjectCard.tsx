@@ -1,115 +1,110 @@
-// @ts-nocheck
-import { Box, Flex, Heading, Link, Tag, Text } from "@chakra-ui/react";
-import React from "react";
+import { PointerEvent, useRef } from "react";
+import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import { FaGithub } from "react-icons/fa";
+import { FiArrowUpRight } from "react-icons/fi";
 import { TProject } from "../types/project.type";
+import { categoryName, isAiProject, techName } from "../hooks/usePortfolioData";
+import { useFinePointer } from "../motion";
+import ProjectArt from "./ProjectArt";
 
 interface IProjectCardProps {
   project: TProject;
 }
 
+const MAX_TILT = 6;
+
 const ProjectCard = ({ project }: IProjectCardProps) => {
+  const cardRef = useRef<HTMLElement>(null);
+  const finePointer = useFinePointer();
+  const reduceMotion = useReducedMotion();
+  const interactive = finePointer && !reduceMotion;
+
+  const rotateX = useSpring(useMotionValue(0), { stiffness: 200, damping: 20 });
+  const rotateY = useSpring(useMotionValue(0), { stiffness: 200, damping: 20 });
+
+  const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
+    const card = cardRef.current;
+    if (!card || !interactive) return;
+    const rect = card.getBoundingClientRect();
+    const px = (event.clientX - rect.left) / rect.width;
+    const py = (event.clientY - rect.top) / rect.height;
+    card.style.setProperty("--spot-x", `${px * 100}%`);
+    card.style.setProperty("--spot-y", `${py * 100}%`);
+    rotateY.set((px - 0.5) * 2 * MAX_TILT);
+    rotateX.set(-(py - 0.5) * 2 * MAX_TILT);
+  };
+
+  const handlePointerLeave = () => {
+    rotateX.set(0);
+    rotateY.set(0);
+  };
+
+  const category = isAiProject(project) ? "AI & ML" : categoryName(project.category);
+
   return (
-    <Box
-      borderRadius="lg"
-      overflow="hidden"
-      bg="whiteAlpha.50"
-      backdropFilter="blur(10px)"
-      border="1px solid"
-      borderColor="whiteAlpha.200"
-      transition="all 0.3s ease"
-      _hover={{
-        transform: "translateY(-4px)",
-        borderColor: "whiteAlpha.300",
-      }}
+    <motion.article
+      ref={cardRef}
+      className="project-card"
+      style={interactive ? { rotateX, rotateY, transformPerspective: 900 } : undefined}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
     >
-      <Box p={{ base: 4, md: 6 }}>
-        <Flex
-          direction="column"
-          height="100%"
-          minH={{ base: "240px", md: "280px" }}
-        >
-          <Box flex="1">
-            <Heading size="md" mb={2} color="gray.100">
-              {project.title}
-            </Heading>
-            <Text color="gray.400" fontSize="sm" mb={4}>
-              {project.description}
-            </Text>
-          </Box>
+      <div className="project-card-media">
+        {project.thumbnailUrl ? (
+          <img
+            src={project.thumbnailUrl}
+            alt={`Screenshot of ${project.title}`}
+            loading="lazy"
+            width={640}
+            height={400}
+          />
+        ) : (
+          <ProjectArt seed={String(project.id ?? project.title)} className="project-card-art" />
+        )}
+        {project.featured && <span className="project-card-featured mono">Featured</span>}
+      </div>
 
-          <Box>
-            <Flex gap={4} mb={4}>
-              {project.githubLink && (
-                <Link
-                  href={project.githubLink}
-                  isExternal
-                  color="gray.400"
-                  _hover={{ color: "#64ffda" }}
-                  transition="color 0.2s ease"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="22"
-                    height="22"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
-                  </svg>
-                </Link>
-              )}
-              {project.websiteLink && (
-                <Link
-                  href={project.websiteLink}
-                  isExternal
-                  color="gray.400"
-                  _hover={{ color: "#64ffda" }}
-                  transition="color 0.2s ease"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="22"
-                    height="22"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                    <polyline points="15 3 21 3 21 9" />
-                    <line x1="10" y1="14" x2="21" y2="3" />
-                  </svg>
-                </Link>
-              )}
-            </Flex>
+      <div className="project-card-body">
+        <p className="project-card-category mono">{category}</p>
+        <h3 className="project-card-title">{project.title}</h3>
+        <p className="project-card-description">{project.description}</p>
 
-            <Flex wrap="wrap" gap={2} minH="52px" alignItems="flex-start">
-              {project.techStack.map((tech, index) => {
-                const techName =
-                  typeof tech === "object" && tech !== null ? tech.name : tech;
-                return (
-                  <Tag
-                    key={index}
-                    size="sm"
-                    variant="subtle"
-                    bg="whiteAlpha.200"
-                    color="gray.300"
-                  >
-                    {techName}
-                  </Tag>
-                );
-              })}
-            </Flex>
-          </Box>
-        </Flex>
-      </Box>
-    </Box>
+        {project.techStack.length > 0 && (
+          <ul className="project-card-tags" aria-label="Tech stack">
+            {project.techStack.map((tech) => (
+              <li key={techName(tech)} className="project-card-tag">
+                {techName(tech)}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {(project.githubLink || project.websiteLink) && (
+          <div className="project-card-links">
+            {project.githubLink && (
+              <a
+                href={project.githubLink}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`${project.title} source code on GitHub`}
+              >
+                <FaGithub aria-hidden="true" /> Code
+              </a>
+            )}
+            {project.websiteLink && (
+              <a
+                href={project.websiteLink}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`Visit ${project.title}`}
+              >
+                <FiArrowUpRight aria-hidden="true" /> Live
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+    </motion.article>
   );
 };
 
