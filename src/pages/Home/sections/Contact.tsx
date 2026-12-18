@@ -41,7 +41,7 @@ const BackToTop = ({ onClick }: { onClick: () => void }) => {
 };
 
 const Contact = () => {
-  const { site, footerLine, credit } = useCopy();
+  const { site, footerLine } = useCopy();
   const smoothScroll = useSmoothScroll();
   const year = new Date().getFullYear();
 
@@ -90,7 +90,6 @@ const Contact = () => {
         <span>{footerLine}</span>
         <BackToTop onClick={backToTop} />
       </footer>
-      {credit && <p className="site-credit">{credit}</p>}
     </section>
   );
 };

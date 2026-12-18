@@ -16,8 +16,6 @@ export type TThemeCopy = {
   lost: { eyebrow: string; title: string; text: string; cta: string };
   wormholeCaption: string;
   clockLabel: string;
-  /** A credit line under the footer, for themes that borrow from someone. */
-  credit?: string;
 };
 
 const baseCopy: TThemeCopy = {
@@ -107,8 +105,6 @@ const viceCopy: TThemeCopy = {
   },
   wormholeCaption: "Fast-travelling to Vice Beach",
   clockLabel: "Leonida",
-  credit:
-    "Vice mode is an unofficial fan homage. Respect to Rockstar Games for Vice City and the Leonida sunsets that inspired it. Not affiliated with or endorsed by Rockstar Games or Take-Two Interactive; Grand Theft Auto and its marks belong to them.",
 };
 
 /** The copy for the theme on screen. */
