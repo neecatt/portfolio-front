@@ -5,6 +5,10 @@
 .filter-chip[aria-pressed="true"] { color: var(--on-accent); border-color: var(--accent); }
 .filter-pill { position: absolute; inset: 0; z-index: -1; background: var(--accent); }
 .filter-count { opacity: .6; }
+@media (max-width: 479px) {
+  .filter-bar { flex-wrap: nowrap; gap: .4rem; }
+  .filter-chip { flex: none; padding: .62rem .7rem; font-size: .62rem; letter-spacing: .1em; }
+}
 
 /* Grid */
 .project-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 1.5rem; margin: 0; padding: 0; list-style: none; }

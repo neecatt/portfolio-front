@@ -207,7 +207,10 @@ const PointCloud = ({
   const wide = size.width >= 900;
   const scale = wide ? 0.8 : Math.min(1, viewport.width / 3.6);
   const offsetX = wide ? viewport.width * 0.25 : 0;
-  const offsetY = wide ? 0 : viewport.height * 0.12;
+  // Phones held upright: lift it into the top of the screen, above the name
+  // (matches the phone hero layout in Home.css, below 640px).
+  const portrait = size.width < 640 && size.height > size.width * 1.2;
+  const offsetY = wide ? 0 : viewport.height * (portrait ? 0.27 : 0.12);
 
   useFrame((_, delta) => {
     const uniforms = material.uniforms;
