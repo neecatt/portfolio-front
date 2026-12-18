@@ -51,10 +51,13 @@ type TPointCloudProps = {
   onGravityChange?: (state: TGravityState) => void;
 };
 
-/** Point colours per theme: the cloud, and the black hole's hot glow. */
-const CLOUD_COLORS = {
-  dark: { cloud: "#64ffda", hot: "#fff1d6", opacity: 1 },
-  light: { cloud: "#007560", hot: "#8a4f06", opacity: 0.8 },
+/**
+ * Point looks per theme: the cloud, the black hole's hot glow, an alpha gain
+ * and the point size. On paper nothing glows, so points are denser and larger.
+ */
+const CLOUD_LOOKS = {
+  dark: { cloud: "#64ffda", hot: "#fff1d6", opacity: 1, size: 13 },
+  light: { cloud: "#00634f", hot: "#8a4f06", opacity: 1.7, size: 15 },
 };
 
 /** Cloud radius in scene units (see buildGeometry). */
@@ -167,10 +170,11 @@ const PointCloud = ({
 
   const invalidate = useThree((state) => state.invalidate);
   useEffect(() => {
-    const colors = light ? CLOUD_COLORS.light : CLOUD_COLORS.dark;
-    (material.uniforms.uColor.value as Color).set(colors.cloud);
-    (material.uniforms.uHotColor.value as Color).set(colors.hot);
-    material.uniforms.uOpacity.value = colors.opacity;
+    const look = light ? CLOUD_LOOKS.light : CLOUD_LOOKS.dark;
+    (material.uniforms.uColor.value as Color).set(look.cloud);
+    (material.uniforms.uHotColor.value as Color).set(look.hot);
+    material.uniforms.uOpacity.value = look.opacity;
+    material.uniforms.uSize.value = look.size;
     material.blending = light ? NormalBlending : AdditiveBlending;
     material.needsUpdate = true;
     invalidate();

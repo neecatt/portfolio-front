@@ -189,7 +189,7 @@ void main() {
   vec2 c = gl_PointCoord - 0.5;
   float r = length(c);
   if (r > 0.5) discard;
-  float alpha = smoothstep(0.5, 0.05, r) * vAlpha * uOpacity;
+  float alpha = min(1.0, smoothstep(0.5, 0.05, r) * vAlpha * uOpacity);
   gl_FragColor = vec4(mix(uColor, uHotColor, vHeat), alpha);
 }
 `;
