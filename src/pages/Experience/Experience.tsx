@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll } from "framer-motion";
 import { TimelineStep } from "../../components";
-import { site } from "../../content/site";
+import { useCopy } from "../../content/copy";
 import { useScrollContainer } from "../../context/ScrollContainerContext";
 import { useExperiences } from "../../hooks/usePortfolioData";
 import { Reveal, ScrambleText } from "../../motion";
@@ -43,6 +43,7 @@ const Timeline = ({ jobs }: { jobs: TJob[] }) => {
 };
 
 const Experience = () => {
+  const copy = useCopy();
   const experiences = useExperiences();
 
   return (
@@ -50,9 +51,9 @@ const Experience = () => {
       <Reveal className="page-head">
         <p className="section-eyebrow">03 — Experience</p>
         <h1 className="page-title">
-          <ScrambleText text={site.pages.experience.title} trigger="mount" duration={800} />
+          <ScrambleText text={copy.site.pages.experience.title} trigger="mount" duration={800} />
         </h1>
-        <p className="section-lede">{site.pages.experience.lede}</p>
+        <p className="section-lede">{copy.site.pages.experience.lede}</p>
       </Reveal>
 
       {experiences.loading && (

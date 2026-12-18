@@ -10,7 +10,8 @@ import {
 import { flushSync } from "react-dom";
 import { useLocation } from "react-router-dom";
 
-export type TTheme = "dark" | "light";
+/** "vice" is the hidden one: it only becomes choosable once a cheat unlocks it. */
+export type TTheme = "dark" | "light" | "vice";
 
 /** Where the change was asked for, in viewport pixels: the new theme grows from there. */
 export type TThemeOrigin = { x: number; y: number };
@@ -21,13 +22,28 @@ type TThemeContext = {
   /** The visitor's choice, kept between visits. */
   choice: TTheme;
   setTheme: (next: TTheme, origin?: TThemeOrigin) => void;
+  viceUnlocked: boolean;
+  /** Remembers the unlock; with enter, also switches to Vice straight away. */
+  unlockVice: (enter?: boolean) => void;
 };
 
 export const THEME_STORAGE_KEY = "theme";
+export const VICE_UNLOCK_KEY = "vice-unlocked";
+
+const readViceUnlocked = (): boolean => {
+  try {
+    return localStorage.getItem(VICE_UNLOCK_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
 
 const readStoredTheme = (): TTheme => {
   try {
-    return localStorage.getItem(THEME_STORAGE_KEY) === "light" ? "light" : "dark";
+    const stored = localStorage.getItem(THEME_STORAGE_KEY);
+    if (stored === "light") return "light";
+    if (stored === "vice" && readViceUnlocked()) return "vice";
+    return "dark";
   } catch {
     return "dark";
   }
@@ -44,6 +60,7 @@ const ThemeContext = createContext<TThemeContext | null>(null);
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   const { pathname } = useLocation();
   const [choice, setChoice] = useState<TTheme>(readStoredTheme);
+  const [viceUnlocked, setViceUnlocked] = useState(readViceUnlocked);
   const theme: TTheme = pathname.startsWith("/admin") ? "dark" : choice;
 
   useLayoutEffect(() => {
@@ -52,7 +69,7 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
 
   const setTheme = useCallback(
     (next: TTheme, origin?: TThemeOrigin) => {
-      if (next === choice) return;
+      if (next === choice || (next === "vice" && !viceUnlocked)) return;
       try {
         localStorage.setItem(THEME_STORAGE_KEY, next);
       } catch {
@@ -95,10 +112,24 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
           // The transition was skipped; the theme has already changed.
         });
     },
-    [choice]
+    [choice, viceUnlocked]
   );
 
-  const value = useMemo(() => ({ theme, choice, setTheme }), [theme, choice, setTheme]);
+  const unlockVice = useCallback((enter = false) => {
+    try {
+      localStorage.setItem(VICE_UNLOCK_KEY, "1");
+      if (enter) localStorage.setItem(THEME_STORAGE_KEY, "vice");
+    } catch {
+      // Unlocked for this visit only.
+    }
+    setViceUnlocked(true);
+    if (enter) setChoice("vice");
+  }, []);
+
+  const value = useMemo(
+    () => ({ theme, choice, setTheme, viceUnlocked, unlockVice }),
+    [theme, choice, setTheme, viceUnlocked, unlockVice]
+  );
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 };
 

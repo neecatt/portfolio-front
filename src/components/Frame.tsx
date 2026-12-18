@@ -9,6 +9,10 @@ import {
   TSmoothScroll,
 } from "../context/SmoothScrollContext";
 import { EASE_OUT } from "../motion";
+import { useCopy } from "../content/copy";
+import { useTheme } from "../context/ThemeContext";
+import ViceBackdrop from "../vice/ViceBackdrop";
+import { MAX_STARS, useWantedLevel } from "../vice/useWantedLevel";
 
 type TFrameProps = {
   navbar: ReactNode;
@@ -28,7 +32,7 @@ const sectionLabel = (pathname: string): string => {
 const formatTime = (date: Date) =>
   date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
-const LocalClock = () => {
+const LocalClock = ({ label }: { label: string }) => {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 15_000);
@@ -36,7 +40,7 @@ const LocalClock = () => {
   }, []);
   return (
     <div className="frame-hud frame-hud-bl" aria-hidden="true">
-      Local {formatTime(now)}
+      {label} {formatTime(now)}
     </div>
   );
 };
@@ -110,6 +114,10 @@ const Frame = ({ navbar, children }: TFrameProps) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const { pathname } = useLocation();
+  const { theme } = useTheme();
+  const { clockLabel } = useCopy();
+  const vice = theme === "vice";
+  const stars = useWantedLevel(pathname, vice);
   const reduceMotion = Boolean(useReducedMotion());
   const { scrollYProgress } = useScroll({ container: scrollRef });
   const lenisRef = useLenis(
@@ -152,6 +160,7 @@ const Frame = ({ navbar, children }: TFrameProps) => {
     <ScrollContainerContext.Provider value={scrollRef}>
       <SmoothScrollContext.Provider value={smoothScroll}>
         <div className="frame animate__animated animate__fadeIn">
+          {vice && <ViceBackdrop />}
           {navbar}
           <div ref={scrollRef} className="frame-scroll">
             <div ref={contentRef}>{children}</div>
@@ -165,8 +174,14 @@ const Frame = ({ navbar, children }: TFrameProps) => {
           <RouteSweep pathname={pathname} />
           <div className="frame-hud frame-hud-tl" aria-hidden="true">
             {sectionLabel(pathname)}
+            {vice && (
+              <span className="hud-stars">
+                {"★".repeat(stars)}
+                <span className="hud-stars-empty">{"★".repeat(MAX_STARS - stars)}</span>
+              </span>
+            )}
           </div>
-          <LocalClock />
+          <LocalClock label={clockLabel} />
         </div>
       </SmoothScrollContext.Provider>
     </ScrollContainerContext.Provider>

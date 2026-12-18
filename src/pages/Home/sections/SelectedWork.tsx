@@ -7,7 +7,7 @@ import {
   useReducedMotion,
   useSpring,
 } from "framer-motion";
-import { site } from "../../../content/site";
+import { useCopy } from "../../../content/copy";
 import { Reveal, useFinePointer } from "../../../motion";
 import ProjectArt from "../../../components/ProjectArt";
 import {
@@ -89,6 +89,7 @@ type TSelectedWorkProps = {
 };
 
 const SelectedWork = ({ projects }: TSelectedWorkProps) => {
+  const copy = useCopy();
   const finePointer = useFinePointer();
   const reduceMotion = useReducedMotion();
   const [hovered, setHovered] = useState<TProject | null>(null);
@@ -112,8 +113,8 @@ const SelectedWork = ({ projects }: TSelectedWorkProps) => {
         id="work-title"
         index="03"
         label="Work"
-        title={site.sections.work.title}
-        lede={site.sections.work.lede}
+        title={copy.site.sections.work.title}
+        lede={copy.site.sections.work.lede}
         action={
           <Link to="/projects" className="section-link draw-link">
             All projects →

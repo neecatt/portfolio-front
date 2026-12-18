@@ -2,12 +2,14 @@ import { MouseEvent, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import Tesseract from "../components/Tesseract";
+import { useCopy } from "../content/copy";
 import { useWormhole } from "../context/WormholeContext";
 import { Reveal, ScrambleText } from "../motion";
 import "./Error.css";
 
 const Error = () => {
   const travel = useWormhole();
+  const { lost } = useCopy();
   const [leaving, setLeaving] = useState(false);
 
   const goHome = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -29,16 +31,13 @@ const Error = () => {
   return (
     <div className="page lost">
       <Reveal className="lost-copy">
-        <p className="section-eyebrow">404 — Off course</p>
+        <p className="section-eyebrow">{lost.eyebrow}</p>
         <h1 className="page-title">
-          <ScrambleText text="Lost in the tesseract" trigger="mount" duration={900} />
+          <ScrambleText text={lost.title} trigger="mount" duration={900} />
         </h1>
-        <p className="section-lede">
-          This page doesn&apos;t exist in any of the five dimensions we checked. Somewhere
-          behind the bookshelf, there&apos;s always a way back.
-        </p>
+        <p className="section-lede">{lost.text}</p>
         <Link to="/" className="lost-cta" onClick={goHome}>
-          Back to Earth <span aria-hidden="true">→</span>
+          {lost.cta} <span aria-hidden="true">→</span>
         </Link>
       </Reveal>
       <motion.div

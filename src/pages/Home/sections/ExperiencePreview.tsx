@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { site } from "../../../content/site";
+import { useCopy } from "../../../content/copy";
 import { Reveal } from "../../../motion";
 import { TRemote } from "../../../hooks/usePortfolioData";
 import { TJob } from "../../../types/job.type";
@@ -12,6 +12,7 @@ type TExperiencePreviewProps = {
 };
 
 const ExperiencePreview = ({ experiences }: TExperiencePreviewProps) => {
+  const copy = useCopy();
   const rows = experiences.data.slice(0, MAX_ROWS);
 
   return (
@@ -20,8 +21,8 @@ const ExperiencePreview = ({ experiences }: TExperiencePreviewProps) => {
         id="experience-title"
         index="04"
         label="Experience"
-        title={site.sections.experience.title}
-        lede={site.sections.experience.lede}
+        title={copy.site.sections.experience.title}
+        lede={copy.site.sections.experience.lede}
         action={
           <Link to="/experience" className="section-link draw-link">
             Full timeline →

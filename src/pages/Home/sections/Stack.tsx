@@ -1,5 +1,6 @@
 import { CSSProperties, useId, useState } from "react";
 import { site } from "../../../content/site";
+import { useCopy } from "../../../content/copy";
 import { Reveal, ScrambleText } from "../../../motion";
 import { TRemote, techName } from "../../../hooks/usePortfolioData";
 import { TProject } from "../../../types/project.type";
@@ -125,6 +126,7 @@ type TStackProps = {
 };
 
 const Stack = ({ projects }: TStackProps) => {
+  const copy = useCopy();
   const names = Array.from(
     new Set([
       ...site.skills,
@@ -139,8 +141,8 @@ const Stack = ({ projects }: TStackProps) => {
         id="stack-title"
         index="02"
         label="Stack"
-        title={site.sections.stack.title}
-        lede={site.sections.stack.lede}
+        title={copy.site.sections.stack.title}
+        lede={copy.site.sections.stack.lede}
       />
 
       <Reveal className="marquee-block">

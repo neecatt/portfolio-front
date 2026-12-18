@@ -12,6 +12,7 @@ import {
   Vector3,
 } from "three";
 import type { MotionValue } from "framer-motion";
+import type { TTheme } from "../../context/ThemeContext";
 import { fragmentShader, vertexShader } from "./shaders";
 
 export type THeroPointer = {
@@ -44,8 +45,8 @@ type TPointCloudProps = {
   scrollProgress: MotionValue<number>;
   pointer: MutableRefObject<THeroPointer>;
   reduceMotion: boolean;
-  /** Light theme: ink-dark points blended normally, since light adds nothing on paper. */
-  light: boolean;
+  /** Light: ink-dark points blended normally, since light adds nothing on paper. */
+  scheme: TTheme;
   /** Set to true by the page once the puzzle is solved. */
   unlocked: MutableRefObject<boolean>;
   onGravityChange?: (state: TGravityState) => void;
@@ -58,6 +59,7 @@ type TPointCloudProps = {
 const CLOUD_LOOKS = {
   dark: { cloud: "#64ffda", hot: "#fff1d6", opacity: 1, size: 13 },
   light: { cloud: "#00634f", hot: "#8a4f06", opacity: 1.7, size: 15 },
+  vice: { cloud: "#ff3ea5", hot: "#3ef0ff", opacity: 1, size: 13 },
 };
 
 /** Cloud radius in scene units (see buildGeometry). */
@@ -125,7 +127,7 @@ const PointCloud = ({
   scrollProgress,
   pointer,
   reduceMotion,
-  light,
+  scheme,
   unlocked,
   onGravityChange,
 }: TPointCloudProps) => {
@@ -170,15 +172,15 @@ const PointCloud = ({
 
   const invalidate = useThree((state) => state.invalidate);
   useEffect(() => {
-    const look = light ? CLOUD_LOOKS.light : CLOUD_LOOKS.dark;
+    const look = CLOUD_LOOKS[scheme];
     (material.uniforms.uColor.value as Color).set(look.cloud);
     (material.uniforms.uHotColor.value as Color).set(look.hot);
     material.uniforms.uOpacity.value = look.opacity;
     material.uniforms.uSize.value = look.size;
-    material.blending = light ? NormalBlending : AdditiveBlending;
+    material.blending = scheme === "light" ? NormalBlending : AdditiveBlending;
     material.needsUpdate = true;
     invalidate();
-  }, [light, material, invalidate]);
+  }, [scheme, material, invalidate]);
 
   useEffect(() => () => geometry.dispose(), [geometry]);
   useEffect(() => () => material.dispose(), [material]);
@@ -297,7 +299,7 @@ type THeroSceneProps = {
   reduceMotion: boolean;
   /** Fewer points on small or touch screens. */
   dense: boolean;
-  light: boolean;
+  scheme: TTheme;
   unlocked: MutableRefObject<boolean>;
   onGravityChange?: (state: TGravityState) => void;
 };
@@ -308,7 +310,7 @@ const HeroScene = ({
   active,
   reduceMotion,
   dense,
-  light,
+  scheme,
   unlocked,
   onGravityChange,
 }: THeroSceneProps) => (
@@ -325,7 +327,7 @@ const HeroScene = ({
       scrollProgress={scrollProgress}
       pointer={pointer}
       reduceMotion={reduceMotion}
-      light={light}
+      scheme={scheme}
       unlocked={unlocked}
       onGravityChange={onGravityChange}
     />

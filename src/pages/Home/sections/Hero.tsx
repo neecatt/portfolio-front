@@ -15,7 +15,7 @@ import {
   useReducedMotion,
   useScroll,
 } from "framer-motion";
-import { site } from "../../../content/site";
+import { useCopy } from "../../../content/copy";
 import { useIntroDone } from "../../../context/IntroContext";
 import { useScrollContainer } from "../../../context/ScrollContainerContext";
 import { useTheme } from "../../../context/ThemeContext";
@@ -279,6 +279,7 @@ const ROLE_MS = 3600;
 /** The headline, then each short role, decoding into the next. */
 const RoleCycler = () => {
   const reduceMotion = useReducedMotion();
+  const { site } = useCopy();
   const lines = [site.headline, ...site.roles];
   const [index, setIndex] = useState(0);
 
@@ -293,7 +294,7 @@ const RoleCycler = () => {
 
   return (
     <ScrambleText
-      text={reduceMotion ? site.headline : lines[index]}
+      text={reduceMotion ? site.headline : lines[index % lines.length]}
       trigger="mount"
       duration={650}
     />
@@ -305,6 +306,7 @@ const STATUS_MS = 4800;
 /** A live "Now" line: playful statuses decoding into each other while the hero is on screen. */
 const NowStatus = ({ active }: { active: boolean }) => {
   const reduceMotion = useReducedMotion();
+  const { site, nowLabel } = useCopy();
   const statuses = site.nowStatuses;
   const [index, setIndex] = useState(0);
 
@@ -323,11 +325,11 @@ const NowStatus = ({ active }: { active: boolean }) => {
     <p className="hero-now">
       <span className="hero-now-label mono">
         <span className="latest-dot" aria-hidden="true" />
-        Now
+        {nowLabel}
       </span>
       <ScrambleText
         className="hero-now-text"
-        text={statuses[index]}
+        text={statuses[index % statuses.length]}
         trigger="mount"
         duration={700}
       />
@@ -352,6 +354,7 @@ const Hero = () => {
   const pageVisible = usePageVisible();
   const [webgl] = useState(supportsWebGL);
   const { theme } = useTheme();
+  const { site, eyebrow } = useCopy();
   const pointer = useRef<THeroPointer>({ x: 0, y: 0, inside: false });
   const [gravity, setGravity] = useState<TGravityState | null>(null);
   const unlocked = useRef(false);
@@ -408,7 +411,7 @@ const Hero = () => {
                 active={inView && pageVisible}
                 reduceMotion={reduceMotion}
                 dense={largeScreen && finePointer}
-                light={theme === "light"}
+                scheme={theme}
                 unlocked={unlocked}
                 onGravityChange={setGravity}
               />
@@ -440,7 +443,7 @@ const Hero = () => {
           className="section-eyebrow"
           {...fadeUp(0, introDone, reduceMotion)}
         >
-          Portfolio · {new Date().getFullYear()}
+          {eyebrow} · {new Date().getFullYear()}
         </motion.p>
         <h1 id="hero-title" className="hero-name">
           <SplitName text={site.name} play={introDone} />

@@ -42,6 +42,27 @@
   --warm-rgb: 128, 78, 8;
   --danger: #b3261e;
 }
+:root[data-scheme="vice"] {
+  color-scheme: dark;
+  --bg: #12061f;
+  --bg-rgb: 18, 6, 31;
+  --ink-rgb: 255, 232, 246;
+  --text: #fdf1f9;
+  --text-strong: #fff;
+  --text-soft: #f7def0;
+  --text-dim: #ebc8df;
+  --muted: #cfa6c8;
+  --faint: rgba(255, 214, 238, 0.55);
+  --line: rgba(255, 110, 190, 0.24);
+  --frame-line: #ff6fb8;
+  --accent: #ff3ea5;
+  --accent-rgb: 255, 62, 165;
+  --accent-soft: rgba(255, 62, 165, 0.16);
+  --on-accent: #1a0620;
+  --media-bg: #1c0a2c;
+  --warm-rgb: 120, 240, 255;
+  --danger: #ff7a7a;
+}
 :root {
   /* The frame's margin also holds the theme switch. */
   --frame-inset: 1.25rem;
@@ -188,3 +209,68 @@ html.has-custom-cursor, html.has-custom-cursor * { cursor: none !important; }
 /* Theme change: the new theme is revealed in a circle (ThemeContext animates the clip) */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-new(root) { z-index: 2; }
+
+
+/* ---- Vice: the hidden theme (see src/vice) ---- */
+
+/* The locked slot in the theme switch, and the hint it gives */
+.theme-option.is-locked { color: rgba(var(--ink-rgb), .35); }
+.theme-option.is-locked .theme-box { border-style: dashed; }
+.theme-option.is-locked:hover, .theme-option.is-locked[aria-expanded="true"] { color: #ff3ea5; }
+.theme-option-vice[aria-pressed="true"] .theme-box { border-color: #ff3ea5; background: linear-gradient(135deg, #ff3ea5, #ffb15e); }
+.theme-lock { position: fixed; left: calc(var(--frame-inset) + .9rem); bottom: calc(var(--frame-inset) + 2.75rem); z-index: 61; width: min(17rem, calc(100vw - 2 * var(--frame-inset) - 1.8rem)); padding: 1rem 1.1rem 1.05rem; border: 1px solid rgba(255,62,165,.45); background: rgba(var(--bg-rgb), .92); backdrop-filter: blur(10px); font: .7rem/1.6 var(--mono); color: var(--text-dim); box-shadow: 0 0 30px rgba(255,62,165,.12); }
+.theme-lock p { margin: .55rem 0 0; }
+.theme-lock-denied { display: block; font-size: .62rem; letter-spacing: .28em; text-transform: uppercase; color: #ff3ea5; }
+.theme-lock-hint { color: var(--text-strong); }
+.theme-lock-hint::before { content: "› "; color: #ff3ea5; }
+.theme-lock-close { position: absolute; top: .35rem; right: .45rem; padding: .25rem .4rem; border: 0; background: none; color: var(--faint); font: 1rem/1 var(--mono); cursor: pointer; }
+.theme-lock-close:hover { color: var(--text-strong); }
+
+/* Mission banner and the unlock sunset */
+.vice-banner-host { position: fixed; top: 22%; left: 50%; z-index: 9500; transform: translateX(-50%); pointer-events: none; }
+.vice-banner { display: grid; justify-items: center; gap: .45rem; padding: 1.6rem 3rem; text-align: center; white-space: nowrap; background: radial-gradient(ellipse at center, rgba(10,2,18,.82) 0%, rgba(10,2,18,.55) 45%, transparent 72%); }
+.vice-banner-kicker { font: 600 .68rem/1 var(--mono); letter-spacing: .34em; text-transform: uppercase; color: #3ef0ff; text-shadow: 0 0 12px rgba(62,240,255,.6); }
+.vice-banner-title { font-size: clamp(2.2rem, 7vw, 4.6rem); font-weight: 800; font-style: italic; line-height: 1; letter-spacing: -.01em; text-transform: uppercase; color: #ffe7f4; -webkit-text-stroke: 2px #1a0620; paint-order: stroke fill; text-shadow: 4px 4px 0 #ff3ea5, 0 0 34px rgba(255,62,165,.55); }
+.vice-banner-note { font-size: .9rem; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.8); }
+.vice-unlock { position: fixed; inset: 0; z-index: 9600; display: grid; place-items: center; background: linear-gradient(to bottom, #12061f 0%, #3b0f52 38%, #b3286f 64%, #ff6f8f 78%, #ffb15e 100%); }
+.vice-unlock-copy { display: grid; justify-items: center; gap: .6rem; padding: 0 1.5rem; text-align: center; }
+.vice-unlock-title { font-size: clamp(2.4rem, 9vw, 6rem); font-weight: 800; font-style: italic; line-height: .95; text-transform: uppercase; color: #fff; -webkit-text-stroke: 2px #1a0620; paint-order: stroke fill; text-shadow: 5px 5px 0 #ff3ea5, 0 0 40px rgba(255,62,165,.6); }
+
+/* The backdrop scene */
+.vice-backdrop { --horizon: 15%; position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: .9; }
+.vice-sky { position: absolute; inset: 0; background: linear-gradient(to bottom, #12061f 0%, #1c0832 34%, #3a0f52 56%, #7b1c6d 71%, #d23a86 80%, #ff7b80 84%, #ffb15e 85%); }
+.vice-sun-glow { position: absolute; left: 50%; bottom: var(--horizon); width: min(90vw, 110vh); aspect-ratio: 1; transform: translate(-50%, 50%); background: radial-gradient(circle, rgba(255,95,143,.5) 0%, rgba(255,95,143,.14) 32%, transparent 62%); }
+.vice-sun { position: absolute; left: 50%; bottom: var(--horizon); width: min(32vw, 42vh); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, 40%); background: linear-gradient(to bottom, #ffe88f 0%, #ffbb5e 32%, #ff6f8b 62%, #ff2f9a 100%); -webkit-mask-image: linear-gradient(to bottom, #000 0 34%, transparent 34% 36%, #000 36% 42%, transparent 42% 45%, #000 45% 49%, transparent 49% 53%, #000 53% 56%, transparent 56% 61%, #000 61%); mask-image: linear-gradient(to bottom, #000 0 34%, transparent 34% 36%, #000 36% 42%, transparent 42% 45%, #000 45% 49%, transparent 49% 53%, #000 53% 56%, transparent 56% 61%, #000 61%); }
+.vice-skyline { position: absolute; left: 0; bottom: var(--horizon); width: 100%; height: clamp(44px, 10vh, 96px); fill: #1d0730; }
+.vice-sea { position: absolute; left: 0; right: 0; bottom: 0; height: var(--horizon); overflow: hidden; background: linear-gradient(to bottom, #45125a 0%, #210933 45%, #12061f 100%); }
+.vice-reflection { position: absolute; left: 50%; top: 0; width: min(34vw, 46vh); height: 100%; transform: translateX(-50%); background: repeating-linear-gradient(to bottom, rgba(255,150,170,.7) 0 2px, transparent 2px 9px); -webkit-mask-image: radial-gradient(ellipse 50% 100% at 50% 0%, #000 30%, transparent 75%); mask-image: radial-gradient(ellipse 50% 100% at 50% 0%, #000 30%, transparent 75%); animation: vice-shimmer 3.6s ease-in-out infinite alternate; }
+@keyframes vice-shimmer { from { opacity: .55; transform: translateX(-50%) scaleX(.92); } to { opacity: 1; transform: translateX(-50%) scaleX(1.06); } }
+.vice-palm { position: absolute; bottom: -1%; height: clamp(260px, 66vh, 700px); width: auto; fill: #0b0315; transform-origin: 50% 100%; animation: vice-sway 7s ease-in-out infinite alternate; }
+.vice-palm-left { left: max(-6vw, -60px); }
+.vice-palm-right { right: max(-6vw, -60px); animation-duration: 8.5s; animation-delay: -3s; }
+.vice-palm-ring { fill: #1a0628; }
+@keyframes vice-sway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.4deg); } }
+@media (max-width: 767px) {
+  .vice-backdrop { --horizon: 11%; opacity: .75; }
+  .vice-sun { width: 54vw; }
+  .vice-reflection { width: 50vw; }
+  .vice-palm { height: 40vh; }
+  .vice-palm-left { left: -22vw; }
+  .vice-palm-right { right: -22vw; }
+}
+
+/* Vice flourishes: neon frame, sunset titles, wanted stars */
+:root[data-scheme="vice"] .frame { box-shadow: 0 0 22px rgba(255,62,165,.35), inset 0 0 22px rgba(255,62,165,.12); }
+:root[data-scheme="vice"] .page-title, :root[data-scheme="vice"] .section-title { background: linear-gradient(180deg, #fff 0%, #ffd1ec 45%, #ff3ea5 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root[data-scheme="vice"] .split-char { background: linear-gradient(180deg, #fff 10%, #ffd1ec 50%, #ff5fb4 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root[data-scheme="vice"] .hero-name { filter: drop-shadow(0 0 14px rgba(255,62,165,.45)); }
+:root[data-scheme="vice"] .section-eyebrow { color: #3ef0ff; }
+:root[data-scheme="vice"] .section-eyebrow::after { background: #3ef0ff; }
+.hud-stars { margin-left: .9rem; font-size: .9rem; letter-spacing: .12em; vertical-align: -.1em; color: #ffe7f4; text-shadow: 0 0 8px rgba(255,62,165,.8); }
+.hud-stars-empty { color: rgba(255,214,238,.25); text-shadow: none; }
+/* Legibility over the sunset: dark glass under cards, a soft halo under text.
+   Gradient-filled titles opt out; a shadow would show through their glyphs. */
+:root[data-scheme="vice"] .frame-scroll { text-shadow: 0 1px 2px rgba(18,6,31,.85), 0 0 16px rgba(18,6,31,.8); }
+:root[data-scheme="vice"] :is(.page-title, .section-title, .split-char, .hero-name) { text-shadow: none; }
+:root[data-scheme="vice"] :is(.project-card, .timeline-card, .focus-card, .case-study-grid > div) { background: rgba(22,7,36,.88); }
+:root[data-scheme="vice"] :is(.hero-cta, .lost-cta) { background: rgba(18,6,31,.78); }

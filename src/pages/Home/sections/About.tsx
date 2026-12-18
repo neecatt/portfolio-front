@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import { animate, useInView, useReducedMotion } from "framer-motion";
 import { site } from "../../../content/site";
+import { useCopy } from "../../../content/copy";
 import { ScrollContainerContext } from "../../../context/ScrollContainerContext";
 import { Reveal } from "../../../motion";
 import { TRemote, techName } from "../../../hooks/usePortfolioData";
@@ -49,6 +50,7 @@ type TAboutProps = {
 };
 
 const About = ({ projects, experiences }: TAboutProps) => {
+  const copy = useCopy();
   const technologies = new Set(
     projects.data.flatMap((project) => project.techStack.map(techName))
   );
@@ -74,8 +76,8 @@ const About = ({ projects, experiences }: TAboutProps) => {
         id="about-title"
         index="01"
         label="About"
-        title={site.sections.about.title}
-        lede={site.sections.about.lede}
+        title={copy.site.sections.about.title}
+        lede={copy.site.sections.about.lede}
       />
 
       <div className="about-grid">

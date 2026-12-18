@@ -5,7 +5,7 @@ import {
   useReducedMotion,
   useTransform,
 } from "framer-motion";
-import { site } from "../../content/site";
+import { useCopy } from "../../content/copy";
 import { useScrollContainer } from "../../context/ScrollContainerContext";
 import { useEducation } from "../../hooks/usePortfolioData";
 import { EASE_OUT, Reveal, ScrambleText } from "../../motion";
@@ -142,6 +142,7 @@ const Mission = ({ education, index }: TMissionProps) => {
 };
 
 const Education = () => {
+  const copy = useCopy();
   const education = useEducation();
 
   return (
@@ -149,9 +150,9 @@ const Education = () => {
       <Reveal className="page-head">
         <p className="section-eyebrow">04 — Education</p>
         <h1 className="page-title">
-          <ScrambleText text={site.pages.education.title} trigger="mount" duration={800} />
+          <ScrambleText text={copy.site.pages.education.title} trigger="mount" duration={800} />
         </h1>
-        <p className="section-lede">{site.pages.education.lede}</p>
+        <p className="section-lede">{copy.site.pages.education.lede}</p>
       </Reveal>
 
       {education.loading && (

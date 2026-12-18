@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { site } from "../../../content/site";
+import { useCopy } from "../../../content/copy";
 import { useSmoothScroll } from "../../../context/SmoothScrollContext";
 import { Reveal, ScrambleText, useScramble } from "../../../motion";
 import SectionHeading from "./SectionHeading";
@@ -22,7 +22,8 @@ const EmailLink = ({ email }: { email: string }) => {
 /** Hover or focus decodes the label into a nod to the Endurance. */
 const BackToTop = ({ onClick }: { onClick: () => void }) => {
   const [engaged, setEngaged] = useState(false);
-  const label = engaged ? "Return to Endurance ↑" : "Back to top ↑";
+  const { backToTop } = useCopy();
+  const label = engaged ? backToTop.engaged : backToTop.idle;
   return (
     <button
       type="button"
@@ -40,6 +41,7 @@ const BackToTop = ({ onClick }: { onClick: () => void }) => {
 };
 
 const Contact = () => {
+  const { site, footerLine } = useCopy();
   const smoothScroll = useSmoothScroll();
   const year = new Date().getFullYear();
 
@@ -85,7 +87,7 @@ const Contact = () => {
         <span>
           © {year} {site.name}
         </span>
-        <span>Built on Earth. For now.</span>
+        <span>{footerLine}</span>
         <BackToTop onClick={backToTop} />
       </footer>
     </section>

@@ -14,6 +14,7 @@ import {
   WormholeContext,
 } from "../context/WormholeContext";
 import { EASE_OUT } from "../motion";
+import { useCopy } from "../content/copy";
 
 type TTrip = TTravelOrigin & { to: string; id: number };
 
@@ -40,6 +41,7 @@ const Transit = ({ trip, onArrive, onDone }: TTransitProps) => {
   const cover = useMotionValue(0);
   const opening = useMotionValue(0);
   const [inTransit, setInTransit] = useState(false);
+  const caption = useCopy().wormholeCaption;
   // The sequence runs once per trip. Navigating gives `navigate` (and so
   // onArrive) a new identity mid-trip, so read the callbacks through refs
   // instead of restarting the effect.
@@ -135,7 +137,7 @@ const Transit = ({ trip, onArrive, onDone }: TTransitProps) => {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.5, ease: EASE_OUT }}
             >
-              Returning to Earth
+              {caption}
             </motion.p>
           )}
         </AnimatePresence>

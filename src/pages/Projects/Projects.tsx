@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ProjectCard } from "../../components";
-import { site } from "../../content/site";
+import { useCopy } from "../../content/copy";
 import { isAiProject, useProjects } from "../../hooks/usePortfolioData";
 import { EASE_OUT, Reveal, ScrambleText } from "../../motion";
 import { TProject } from "../../types/project.type";
@@ -19,6 +19,7 @@ const matchesFilter = (project: TProject, filter: TFilter) =>
   filter === "all" || (filter === "ai") === isAiProject(project);
 
 const Projects = () => {
+  const copy = useCopy();
   const projects = useProjects();
   const reduceMotion = useReducedMotion();
   const [filter, setFilter] = useState<TFilter>("all");
@@ -29,9 +30,9 @@ const Projects = () => {
       <Reveal className="page-head">
         <p className="section-eyebrow">02 — Projects</p>
         <h1 className="page-title">
-          <ScrambleText text={site.pages.projects.title} trigger="mount" duration={800} />
+          <ScrambleText text={copy.site.pages.projects.title} trigger="mount" duration={800} />
         </h1>
-        <p className="section-lede">{site.pages.projects.lede}</p>
+        <p className="section-lede">{copy.site.pages.projects.lede}</p>
       </Reveal>
 
       <div className="filter-bar" role="group" aria-label="Filter projects">
