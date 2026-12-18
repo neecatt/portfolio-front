@@ -97,7 +97,12 @@ export type TSiteContent = {
 export const site: TSiteContent = {
   name: "Nijat Abdullazada",
   headline: "Software & ML/AI Engineer",
-  roles: ["Software Engineer", "ML / AI Engineer", "Part-time black hole enthusiast"],
+  roles: [
+    "Software Engineer",
+    "ML / AI Engineer",
+    "Part-time black hole enthusiast",
+    "Unsupervised amateur biochemist",
+  ],
   intro:
     "I build software that stays up and train models that mostly behave. My favourite problems are the ones that look simple right until you open the editor.",
   nowStatuses: [
