@@ -15,6 +15,10 @@
 .hero-hint { max-width: 15rem; font-size: .55rem; line-height: 1.7; letter-spacing: .22em; color: var(--faint); white-space: normal; text-align: center; }
 .hero-slots .is-ghost { color: rgba(var(--warm-rgb), .35); }
 .hero-gargantua { font-size: .58rem; letter-spacing: .32em; color: rgb(var(--warm-rgb)); }
+/* Vice: the scene behind is bright, so captions sit on a soft dusk pad */
+:root[data-scheme="vice"] .hero-dilation-inner { padding: .9rem 1.4rem 1rem; color: var(--text-dim); background: radial-gradient(ellipse at center, rgba(18,6,31,.85) 0%, rgba(18,6,31,.7) 55%, rgba(18,6,31,0) 100%); }
+:root[data-scheme="vice"] .hero-whisper { color: #ffd9a8; }
+.hero-mission { font: italic 400 1.5rem/1 var(--vice-display); letter-spacing: .04em; text-transform: uppercase; color: #ffc46e; text-shadow: 2px 2px 0 #ff3ea5, 0 0 18px rgba(255,120,90,.6); }
 .hero-credit { margin-top: .5rem; font-size: .58rem; letter-spacing: .26em; color: var(--accent); }
 .hero-morse { display: flex; gap: 1.1rem; font-size: .8rem; letter-spacing: .1em; color: rgba(var(--warm-rgb), .75); }
 .hero-slots { display: flex; gap: .7rem; font-size: .9rem; letter-spacing: 0; color: rgb(var(--warm-rgb)); }

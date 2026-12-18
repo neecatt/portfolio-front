@@ -104,6 +104,42 @@ vec3 blackHolePoint(float seed, out float alpha, out float heat) {
 }
 `;
 
+/**
+ * Vice mode's solved shape instead of the black hole: a wanted level. Points
+ * gather into five stars in a row, half tracing each outline and half filling
+ * it. Every star waits as a faint outline until uStars passes its index, then
+ * pops and burns gold, one after another.
+ */
+const wantedStars = /* glsl */ `
+vec3 wantedStarPoint(float seed, out float alpha, out float heat) {
+  float k = floor(fract(seed * 91.7 + 0.13) * 5.0);
+  float r3 = fract(seed * 13.37 + 0.71);
+  float r4 = fract(seed * 57.31 + 0.29);
+  float r5 = fract(seed * 211.0);
+
+  // A point on one of the star's ten edges, first vertex pointing up.
+  float edge = floor(r3 * 10.0);
+  float along = fract(r3 * 10.0);
+  float a0 = edge * TAU / 10.0 + TAU / 4.0;
+  float a1 = a0 + TAU / 10.0;
+  bool outer = mod(edge, 2.0) < 0.5;
+  float radius0 = outer ? 0.55 : 0.22;
+  float radius1 = outer ? 0.22 : 0.55;
+  vec2 point = mix(vec2(cos(a0), sin(a0)) * radius0, vec2(cos(a1), sin(a1)) * radius1, along);
+  bool fill = r4 < 0.5;
+  if (fill) point *= sqrt(r4 * 2.0);
+
+  float lit = smoothstep(k, k + 0.6, uStars);
+  float pop = 1.0 + 0.3 * sin(clamp((uStars - k) * 2.0, 0.0, 1.0) * 3.14159);
+  vec2 centre = vec2((k - 2.0) * 1.25, sin(uTime * 1.6 + k * 0.9) * 0.04);
+
+  alpha = fill ? mix(0.0, 0.9, lit) : mix(0.3, 1.25, lit);
+  alpha *= 0.75 + 0.25 * sin(uTime * 3.0 + r5 * TAU);
+  heat = lit * (fill ? 0.75 : 1.0);
+  return vec3(centre + point * pop, 0.0);
+}
+`;
+
 export const vertexShader = /* glsl */ `
 uniform float uTime;
 uniform float uScatter;
@@ -116,6 +152,8 @@ uniform float uHole;
 uniform float uHoleScale;
 uniform float uPull;
 uniform float uMorse;
+uniform float uShape;
+uniform float uStars;
 
 attribute float aRandom;
 
@@ -124,6 +162,7 @@ varying float vHeat;
 
 ${simplexNoise}
 ${blackHole}
+${wantedStars}
 
 void main() {
   vec3 base = position;
@@ -151,11 +190,14 @@ void main() {
   mvPosition.xy += normalize(delta + 1e-5) * push * (0.45 + uPull * 0.18);
   float rim = push * (1.0 - push) * 4.0 * uPull * (0.25 + 0.75 * uMorse);
 
-  // Black hole: each point falls in at its own moment, swirling on the way.
+  // Solved: each point falls in at its own moment, swirling on the way, to a
+  // black hole, or in Vice mode (uShape 1) to a row of wanted stars.
   float h = smoothstep(aRandom * 0.4, aRandom * 0.4 + 0.6, uHole);
   float holeAlpha;
   float heat;
-  vec3 hole = blackHolePoint(aRandom, holeAlpha, heat);
+  vec3 hole = uShape > 0.5
+    ? wantedStarPoint(aRandom, holeAlpha, heat)
+    : blackHolePoint(aRandom, holeAlpha, heat);
   vec3 center = (modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
   vec3 holeView = center + (hole + scatterDir * scatter) * uHoleScale;
 

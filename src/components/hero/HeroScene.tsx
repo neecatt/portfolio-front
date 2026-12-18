@@ -13,6 +13,7 @@ import {
 } from "three";
 import type { MotionValue } from "framer-motion";
 import type { TTheme } from "../../context/ThemeContext";
+import { toMorse } from "../../content/morse";
 import { fragmentShader, vertexShader } from "./shaders";
 
 export type THeroPointer = {
@@ -29,7 +30,8 @@ export type THeroPointer = {
  *    the visitor to hold still;
  *  - charged: the pointer rested on the core; gravity builds and the rim
  *    around the pointer pulses a word in Morse until it is typed;
- *  - open: solved; the cloud has collapsed into a black hole.
+ *  - open: solved; the cloud has collapsed into a black hole, or in Vice
+ *    mode into a five-star wanted level that lights up star by star.
  */
 export type TGravityPhase = "idle" | "pulling" | "charged" | "open";
 
@@ -49,6 +51,8 @@ type TPointCloudProps = {
   scheme: TTheme;
   /** Set to true by the page once the puzzle is solved. */
   unlocked: MutableRefObject<boolean>;
+  /** The word the rim pulses in Morse while charged. */
+  answer: string;
   onGravityChange?: (state: TGravityState) => void;
 };
 
@@ -59,7 +63,7 @@ type TPointCloudProps = {
 const CLOUD_LOOKS = {
   dark: { cloud: "#64ffda", hot: "#fff1d6", opacity: 1, size: 13 },
   light: { cloud: "#00634f", hot: "#8a4f06", opacity: 1.7, size: 15 },
-  vice: { cloud: "#ff3ea5", hot: "#3ef0ff", opacity: 1, size: 13 },
+  vice: { cloud: "#ff3ea5", hot: "#ffc46e", opacity: 1, size: 13 },
 };
 
 /** Cloud radius in scene units (see buildGeometry). */
@@ -68,6 +72,10 @@ const CLOUD_RADIUS = 1.55;
 const HOLE_SCALE = 0.52;
 /** Outer edge of the lensed halo, in black-hole units (see shaders.ts). */
 const HALO_EDGE = 1.95;
+/** Lower edge of the wanted stars, in the same units, with room for the caption. */
+const STARS_EDGE = 0.95;
+/** Stars lit per second once Vice's puzzle is solved. */
+const STARS_PER_SECOND = 2.6;
 /** Seconds the pointer must rest near the core to charge the puzzle. */
 const DWELL_SECONDS = 3;
 /** Once solved, resting this long reopens the black hole. */
@@ -77,22 +85,26 @@ const PULL_HINT_SECONDS = 0.9;
 /** How far (NDC) the pointer may drift and still count as resting. */
 const DWELL_DRIFT = 0.06;
 
-/** Morse for the answer, played by the rim while charged. */
-const MORSE = "... - .- -.--";
+/** Seconds per Morse unit while the rim plays the answer. */
 const MORSE_UNIT = 0.16;
 
-const MORSE_STEPS = MORSE.split(" ").flatMap((letter, letterIndex, letters) => [
-  ...Array.from(letter).flatMap((symbol, symbolIndex) => [
-    { on: true, units: symbol === "." ? 1 : 3 },
-    ...(symbolIndex < letter.length - 1 ? [{ on: false, units: 1 }] : []),
-  ]),
-  { on: false, units: letterIndex < letters.length - 1 ? 3 : 7 },
-]);
-const MORSE_TOTAL = MORSE_STEPS.reduce((sum, step) => sum + step.units, 0);
+type TMorseStep = { on: boolean; units: number };
 
-const morseOn = (seconds: number) => {
-  let units = (seconds / MORSE_UNIT) % MORSE_TOTAL;
-  for (const step of MORSE_STEPS) {
+/** The answer as on/off steps in standard Morse timing (1-3-1, 3 between letters, 7 between repeats). */
+const buildMorseSteps = (answer: string): TMorseStep[] =>
+  toMorse(answer).flatMap((letter, letterIndex, letters) => [
+    ...Array.from(letter).flatMap((symbol, symbolIndex) => [
+      { on: true, units: symbol === "." ? 1 : 3 },
+      ...(symbolIndex < letter.length - 1 ? [{ on: false, units: 1 }] : []),
+    ]),
+    { on: false, units: letterIndex < letters.length - 1 ? 3 : 7 },
+  ]);
+
+const morseOn = (steps: TMorseStep[], seconds: number) => {
+  const total = steps.reduce((sum, step) => sum + step.units, 0);
+  if (total === 0) return false;
+  let units = (seconds / MORSE_UNIT) % total;
+  for (const step of steps) {
     if (units < step.units) return step.on;
     units -= step.units;
   }
@@ -129,6 +141,7 @@ const PointCloud = ({
   reduceMotion,
   scheme,
   unlocked,
+  answer,
   onGravityChange,
 }: TPointCloudProps) => {
   const groupRef = useRef<Group>(null);
@@ -142,6 +155,7 @@ const PointCloud = ({
   const camera = useThree((state) => state.camera);
 
   const geometry = useMemo(() => buildGeometry(count), [count]);
+  const morseSteps = useMemo(() => buildMorseSteps(answer), [answer]);
   const material = useMemo(
     () =>
       new ShaderMaterial({
@@ -162,6 +176,8 @@ const PointCloud = ({
           uHoleScale: { value: 1 },
           uPull: { value: 0 },
           uMorse: { value: 1 },
+          uShape: { value: 0 },
+          uStars: { value: 0 },
           uOpacity: { value: 1 },
           uColor: { value: new Color("#64ffda") },
           uHotColor: { value: new Color("#fff1d6") },
@@ -177,6 +193,7 @@ const PointCloud = ({
     (material.uniforms.uHotColor.value as Color).set(look.hot);
     material.uniforms.uOpacity.value = look.opacity;
     material.uniforms.uSize.value = look.size;
+    material.uniforms.uShape.value = scheme === "vice" ? 1 : 0;
     material.blending = scheme === "light" ? NormalBlending : AdditiveBlending;
     material.needsUpdate = true;
     invalidate();
@@ -253,7 +270,10 @@ const PointCloud = ({
       const anchor =
         phase === "pulling" || phase === "charged"
           ? { x: target.x, y: target.y }
-          : { x: center.x, y: center.y - HALO_EDGE * HOLE_SCALE * scale * unitsToNdc };
+          : {
+              x: center.x,
+              y: center.y - (scheme === "vice" ? STARS_EDGE : HALO_EDGE) * HOLE_SCALE * scale * unitsToNdc,
+            };
       onGravityChange?.({
         phase,
         left: ((anchor.x + 1) / 2) * 100,
@@ -266,11 +286,18 @@ const PointCloud = ({
     const pull =
       phase === "charged" ? 1 : phase === "open" ? 0 : Math.min(1, rest.seconds / dwellNeeded);
     uniforms.uPull.value += (pull - uniforms.uPull.value) * ease;
-    const morse = phase === "charged" ? (morseOn(chargedFor.current) ? 1 : 0) : 1;
+    const morse = phase === "charged" ? (morseOn(morseSteps, chargedFor.current) ? 1 : 0) : 1;
     uniforms.uMorse.value += (morse - uniforms.uMorse.value) * Math.min(1, dt * 30);
     const open = phase === "open" ? 1 : 0;
     uniforms.uHole.value +=
       (open - uniforms.uHole.value) * Math.min(1, dt * (open ? 1.3 : 2.2));
+    // The wanted level fills once the collapse is mostly done, and resets
+    // after the shape has faded back into the cloud.
+    if (open && uniforms.uHole.value > 0.6) {
+      uniforms.uStars.value = Math.min(5.6, uniforms.uStars.value + dt * STARS_PER_SECOND);
+    } else if (!open && uniforms.uHole.value < 0.02) {
+      uniforms.uStars.value = 0;
+    }
 
     const group = groupRef.current;
     if (group && !reduceMotion) {
@@ -301,6 +328,7 @@ type THeroSceneProps = {
   dense: boolean;
   scheme: TTheme;
   unlocked: MutableRefObject<boolean>;
+  answer: string;
   onGravityChange?: (state: TGravityState) => void;
 };
 
@@ -312,6 +340,7 @@ const HeroScene = ({
   dense,
   scheme,
   unlocked,
+  answer,
   onGravityChange,
 }: THeroSceneProps) => (
   <Canvas
@@ -329,6 +358,7 @@ const HeroScene = ({
       reduceMotion={reduceMotion}
       scheme={scheme}
       unlocked={unlocked}
+      answer={answer}
       onGravityChange={onGravityChange}
     />
   </Canvas>

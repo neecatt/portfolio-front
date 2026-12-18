@@ -16,6 +16,7 @@ import {
   useScroll,
 } from "framer-motion";
 import { useCopy } from "../../../content/copy";
+import { toMorse } from "../../../content/morse";
 import { useIntroDone } from "../../../context/IntroContext";
 import { useScrollContainer } from "../../../context/ScrollContainerContext";
 import { useTheme } from "../../../context/ThemeContext";
@@ -35,10 +36,6 @@ import type {
 
 const HeroScene = lazy(() => import("../../../components/hero/HeroScene"));
 
-/** The answer, never shown: the clue is its Morse, pulsed by the cloud. */
-const ANSWER = "stay";
-const MORSE_CLUE = ["· · ·", "—", "· —", "— · — —"];
-
 type TMorsePuzzleProps = TAnchor & {
   onSolve: () => void;
 };
@@ -47,27 +44,36 @@ type TMorsePuzzleProps = TAnchor & {
 const HINT_DELAYS = [10_000, 20_000];
 
 /** The first hint: shown in the well while gravity builds. */
-const HoldStill = ({ left, top }: TAnchor) => (
-  <div className="hero-dilation hero-clue" style={{ left: `${left}%`, top: `${top}%` }}>
-    <motion.span
-      className="hero-whisper"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.9, ease: EASE_OUT }}
-    >
-      hold still…
-    </motion.span>
-  </div>
-);
+const HoldStill = ({ left, top }: TAnchor) => {
+  const { puzzle } = useCopy();
+  return (
+    <div className="hero-dilation hero-clue" style={{ left: `${left}%`, top: `${top}%` }}>
+      <motion.span
+        className="hero-whisper"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.9, ease: EASE_OUT }}
+      >
+        {puzzle.whisper}
+      </motion.span>
+    </div>
+  );
+};
 
 /**
  * The clue under a charged cloud: the Morse the rim is pulsing and one slot
  * per letter. Typing fills the slots; a wrong word shakes and clears them.
  * Stuck visitors get more help: after 10 s or one miss, the first letter is
- * ghosted in; after 20 s or two misses, a nod to the film.
+ * ghosted in; after 20 s or two misses, a nod to the source. The answer and
+ * hints come from the theme's copy, and the answer is never shown.
  */
 const MorsePuzzle = ({ left, top, onSolve }: TMorsePuzzleProps) => {
+  const { puzzle } = useCopy();
+  const answer = puzzle.answer;
+  const clue = toMorse(answer).map((letter) =>
+    Array.from(letter, (symbol) => (symbol === "." ? "·" : "—")).join(" ")
+  );
   const [guess, setGuess] = useState("");
   const [wrong, setWrong] = useState(false);
   const [misses, setMisses] = useState(0);
@@ -90,16 +96,16 @@ const MorsePuzzle = ({ left, top, onSolve }: TMorsePuzzleProps) => {
       }
       if (!/^[a-z]$/i.test(event.key)) return;
       setGuess((current) =>
-        current.length >= ANSWER.length ? current : current + event.key.toLowerCase()
+        current.length >= answer.length ? current : current + event.key.toLowerCase()
       );
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [answer.length]);
 
   useEffect(() => {
-    if (guess.length < ANSWER.length) return;
-    if (guess === ANSWER) {
+    if (guess.length < answer.length) return;
+    if (guess === answer) {
       onSolve();
       return;
     }
@@ -110,7 +116,7 @@ const MorsePuzzle = ({ left, top, onSolve }: TMorsePuzzleProps) => {
       setGuess("");
     }, 650);
     return () => window.clearTimeout(timer);
-  }, [guess, onSolve]);
+  }, [guess, answer, onSolve]);
 
   return (
     <div className="hero-dilation hero-clue" style={{ left: `${left}%`, top: `${top}%` }}>
@@ -121,9 +127,9 @@ const MorsePuzzle = ({ left, top, onSolve }: TMorsePuzzleProps) => {
         exit={{ opacity: 0, y: 4 }}
         transition={{ duration: 0.8, delay: 0.9, ease: EASE_OUT }}
       >
-        <span className="hero-signal">Incoming signal</span>
+        <span className="hero-signal">{puzzle.signal}</span>
         <span className="hero-morse">
-          {MORSE_CLUE.map((letter, index) => (
+          {clue.map((letter, index) => (
             <span key={index}>{letter}</span>
           ))}
         </span>
@@ -132,7 +138,7 @@ const MorsePuzzle = ({ left, top, onSolve }: TMorsePuzzleProps) => {
           animate={wrong ? { x: [0, -6, 6, -4, 4, 0] } : { x: 0 }}
           transition={{ duration: 0.4 }}
         >
-          {Array.from(ANSWER, (letter, index) => {
+          {Array.from(answer, (letter, index) => {
             const typed = guess[index];
             const ghost = !typed && index === 0 && hintLevel >= 1;
             const classes = [
@@ -148,7 +154,7 @@ const MorsePuzzle = ({ left, top, onSolve }: TMorsePuzzleProps) => {
         </motion.span>
         <span className="hero-hint">
           {hintLevel >= 2
-            ? "What did the ghost in Murph's room keep saying?"
+            ? puzzle.lastHint
             : "Decode it · type the word"}
         </span>
       </motion.div>
@@ -213,6 +219,63 @@ const TimeDilation = ({ left, top }: TAnchor) => {
         >
           <ScrambleText
             text="A love letter to Interstellar (2014)"
+            trigger="mount"
+            delay={2400}
+            duration={1000}
+          />
+        </motion.span>
+      </motion.div>
+    </div>
+  );
+};
+
+/** Dollars a second while the Vice reveal is open: the take keeps climbing while you linger. */
+const TAKE_PER_SECOND = 48_250;
+const formatTake = (dollars: number) => `$${Math.floor(dollars).toLocaleString("en-US")}`;
+
+/**
+ * Vice mode's reveal, in place of the time dilation: the cloud has collapsed
+ * into a five-star wanted level and the job pays out. Written straight to the
+ * DOM each frame.
+ */
+const MissionPassed = ({ left, top }: TAnchor) => {
+  const valueRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const start = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      if (valueRef.current) {
+        valueRef.current.textContent = formatTake(((now - start) / 1000) * TAKE_PER_SECOND);
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  return (
+    <div className="hero-dilation" style={{ left: `${left}%`, top: `${top}%` }}>
+      <motion.div
+        className="hero-dilation-inner"
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 4 }}
+        transition={{ duration: 0.6, delay: 0.6, ease: EASE_OUT }}
+      >
+        <span className="hero-mission">Mission passed</span>
+        <span>Respect + · five stars, no regrets</span>
+        <span className="hero-dilation-value">
+          Take <span ref={valueRef}>{formatTake(0)}</span>
+        </span>
+        <motion.span
+          className="hero-credit"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.8, delay: 2.4 }}
+        >
+          <ScrambleText
+            text="A love letter to Vice City, then and next"
             trigger="mount"
             delay={2400}
             duration={1000}
@@ -354,7 +417,7 @@ const Hero = () => {
   const pageVisible = usePageVisible();
   const [webgl] = useState(supportsWebGL);
   const { theme } = useTheme();
-  const { site, eyebrow } = useCopy();
+  const { site, eyebrow, puzzle } = useCopy();
   const pointer = useRef<THeroPointer>({ x: 0, y: 0, inside: false });
   const [gravity, setGravity] = useState<TGravityState | null>(null);
   const unlocked = useRef(false);
@@ -413,6 +476,7 @@ const Hero = () => {
                 dense={largeScreen && finePointer}
                 scheme={theme}
                 unlocked={unlocked}
+                answer={puzzle.answer}
                 onGravityChange={setGravity}
               />
             </motion.div>
@@ -422,15 +486,18 @@ const Hero = () => {
               )}
               {gravity?.phase === "charged" && (
                 <MorsePuzzle
-                  key="puzzle"
+                  key={`puzzle-${puzzle.answer}`}
                   left={gravity.left}
                   top={gravity.top}
                   onSolve={solvePuzzle}
                 />
               )}
-              {gravity?.phase === "open" && (
-                <TimeDilation key="dilation" left={gravity.left} top={gravity.top} />
-              )}
+              {gravity?.phase === "open" &&
+                (theme === "vice" ? (
+                  <MissionPassed key="mission" left={gravity.left} top={gravity.top} />
+                ) : (
+                  <TimeDilation key="dilation" left={gravity.left} top={gravity.top} />
+                ))}
             </AnimatePresence>
           </Suspense>
         ) : (

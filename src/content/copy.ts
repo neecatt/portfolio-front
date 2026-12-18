@@ -16,6 +16,8 @@ export type TThemeCopy = {
   lost: { eyebrow: string; title: string; text: string; cta: string };
   wormholeCaption: string;
   clockLabel: string;
+  /** The hero cloud's easter egg: the word its rim pulses in Morse, and the hints around it. */
+  puzzle: { answer: string; whisper: string; signal: string; lastHint: string };
 };
 
 const baseCopy: TThemeCopy = {
@@ -32,6 +34,12 @@ const baseCopy: TThemeCopy = {
   },
   wormholeCaption: "Returning to Earth",
   clockLabel: "Local",
+  puzzle: {
+    answer: "stay",
+    whisper: "hold still…",
+    signal: "Incoming signal",
+    lastHint: "What did the ghost in Murph's room keep saying?",
+  },
 };
 
 const viceCopy: TThemeCopy = {
@@ -105,6 +113,12 @@ const viceCopy: TThemeCopy = {
   },
   wormholeCaption: "Fast-travelling to Vice Beach",
   clockLabel: "Leonida",
+  puzzle: {
+    answer: "lucia",
+    whisper: "lay low…",
+    signal: "Incoming call",
+    lastHint: "Who rides shotgun with Jason?",
+  },
 };
 
 /** The copy for the theme on screen. */
