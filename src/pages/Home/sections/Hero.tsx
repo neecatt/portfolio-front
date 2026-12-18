@@ -221,7 +221,6 @@ const TimeDilation = ({ left, top }: TAnchor) => {
     </div>
   );
 };
-const CookingLottie = lazy(() => import("./CookingLottie"));
 
 let webglSupport: boolean | null = null;
 
@@ -297,6 +296,41 @@ const RoleCycler = () => {
       trigger="mount"
       duration={650}
     />
+  );
+};
+
+const STATUS_MS = 4800;
+
+/** A live "Now" line: playful statuses decoding into each other while the hero is on screen. */
+const NowStatus = ({ active }: { active: boolean }) => {
+  const reduceMotion = useReducedMotion();
+  const statuses = site.nowStatuses;
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    if (reduceMotion || !active || statuses.length < 2) return;
+    const id = window.setInterval(
+      () => setIndex((current) => (current + 1) % statuses.length),
+      STATUS_MS
+    );
+    return () => window.clearInterval(id);
+  }, [reduceMotion, active, statuses.length]);
+
+  if (statuses.length === 0) return null;
+
+  return (
+    <p className="hero-now">
+      <span className="hero-now-label mono">
+        <span className="latest-dot" aria-hidden="true" />
+        Now
+      </span>
+      <ScrambleText
+        className="hero-now-text"
+        text={statuses[index]}
+        trigger="mount"
+        duration={700}
+      />
+    </p>
   );
 };
 
@@ -418,15 +452,8 @@ const Hero = () => {
           className="hero-intro"
           {...fadeUp(0.75, introDone, reduceMotion)}
         >
-          {site.intro}{" "}
-          <span className="hero-cooking">
-            {site.cookingLine}
-            <span className="hero-lottie">
-              <Suspense fallback={null}>
-                <CookingLottie />
-              </Suspense>
-            </span>
-          </span>
+          <p>{site.intro}</p>
+          <NowStatus active={introDone && inView && pageVisible} />
         </motion.div>
         <motion.div
           className="hero-actions"

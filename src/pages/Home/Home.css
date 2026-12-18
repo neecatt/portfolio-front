@@ -30,8 +30,11 @@
 .split-char { display: inline-block; will-change: transform; }
 .hero-role { min-height: 1.3em; margin: .6rem 0 0; font-size: clamp(1.15rem, 2.6vw, 2rem); font-weight: 200; color: #e2e8f0; }
 .hero-intro { max-width: 36rem; margin: 1.5rem 0 0; font-size: clamp(.98rem, 1.4vw, 1.1rem); line-height: 1.75; color: var(--muted); }
-.hero-cooking { color: #cbd5e0; }
-.hero-lottie { display: inline-block; width: 64px; height: 64px; margin: -20px 0 -20px -6px; vertical-align: middle; }
+.hero-intro p { margin: 0; text-wrap: pretty; }
+.hero-now { display: flex; align-items: baseline; gap: .9rem; margin: 1.1rem 0 0 !important; font-size: .92rem; line-height: 1.5; color: #cbd5e0; }
+.hero-now-label { display: inline-flex; flex: none; align-items: center; gap: .55rem; font-size: .62rem; letter-spacing: .24em; text-transform: uppercase; color: var(--accent); transform: translateY(-.1em); }
+.hero-now-text { min-height: 1.5em; }
+@media (max-width: 559px) { .hero-now { flex-direction: column; gap: .5rem; } .hero-now-text { min-height: 3em; } }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: 2.25rem; }
 .hero-cta { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; gap: .6rem; padding: .85rem 1.4rem; border: 1px solid var(--accent); color: var(--accent); font: 500 .72rem/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; text-decoration: none; transition: color .35s var(--ease-out); }
 .hero-cta::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease-out); }

@@ -68,7 +68,8 @@ export type TSiteContent = {
   /** Short role names the hero cycles through. */
   roles: string[];
   intro: string;
-  cookingLine: string;
+  /** The hero's "Now" line cycles through these. Keep each to one short sentence. */
+  nowStatuses: string[];
   /** Skills for the stack marquee, alongside the tech used in projects. */
   skills: string[];
   /** The Home toolbox. Names that match a project's tech show where they were used. */
@@ -96,10 +97,16 @@ export type TSiteContent = {
 export const site: TSiteContent = {
   name: "Nijat Abdullazada",
   headline: "Software & ML/AI Engineer",
-  roles: ["Software Engineer", "ML / AI Engineer"],
+  roles: ["Software Engineer", "ML / AI Engineer", "Part-time black hole enthusiast"],
   intro:
-    "Hey! I build cool stuff with code and recently started tinkering with AI. From crafting rock-solid web apps to teaching machines new tricks, I love turning complex problems into elegant solutions.",
-  cookingLine: "Stick around to see what I'm cooking up!",
+    "I build software that stays up and train models that mostly behave. My favourite problems are the ones that look simple right until you open the editor.",
+  nowStatuses: [
+    "Teaching a model to tell cats from croissants",
+    "Renaming a variable for the fourth time",
+    "Waiting on a training run. Calling it research.",
+    "Reading the docs, after trying everything else",
+    "Deploying on a Friday. Living dangerously.",
+  ],
   skills: [...softwareSkills, ...mlSkills],
   toolGroups: [
     { title: "Software", tools: softwareSkills },
