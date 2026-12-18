@@ -129,3 +129,12 @@ html.has-custom-cursor, html.has-custom-cursor * { cursor: none !important; }
 @media (max-width: 640px) { .case-study-grid, .media-grid { grid-template-columns: 1fr; } }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+
+/* Wormhole transition (see components/Wormhole.tsx) */
+.wormhole { position: fixed; inset: 0; z-index: 9000; pointer-events: none; }
+.wormhole-ring { position: absolute; width: 240vmax; height: 240vmax; margin: -120vmax 0 0 -120vmax; border: 1px solid rgba(100,255,218,.55); border-radius: 50%; box-shadow: 0 0 40px rgba(100,255,218,.15), inset 0 0 40px rgba(100,255,218,.12); }
+.wormhole-cover { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, #04110e 0%, #000 60%); pointer-events: auto; }
+.wormhole-streaks { position: absolute; left: 50%; top: 50%; }
+.wormhole-streak-arm { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.wormhole-streak { position: absolute; left: 0; top: 0; height: 1px; transform-origin: left center; background: linear-gradient(90deg, transparent, rgba(255,241,214,.9)); }
+.wormhole-caption { position: absolute; left: 50%; top: 50%; margin: 0; transform: translate(-50%, -50%); font: .7rem/1 var(--mono); text-transform: uppercase; color: #fff1d6; white-space: nowrap; }

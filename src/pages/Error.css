@@ -3,8 +3,9 @@
 .lost-cta::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease-out); }
 .lost-cta:hover, .lost-cta:focus-visible { color: #041014; }
 .lost-cta:hover::before, .lost-cta:focus-visible::before { transform: scaleX(1); }
-.tesseract { width: 100%; max-width: 26rem; justify-self: center; overflow: visible; stroke: var(--accent); stroke-width: .8; }
+.tesseract-wrap { width: 100%; max-width: 26rem; justify-self: center; }
+.tesseract { display: block; width: 100%; overflow: visible; stroke: var(--accent); stroke-width: .8; }
 @media (max-width: 760px) {
   .lost { grid-template-columns: 1fr; align-content: center; }
-  .tesseract { max-width: 15rem; grid-row: 1; }
+  .tesseract-wrap { max-width: 15rem; grid-row: 1; }
 }
