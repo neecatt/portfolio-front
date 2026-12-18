@@ -1,0 +1,300 @@
+import { MutableRefObject, useEffect, useMemo, useRef } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import {
+  AdditiveBlending,
+  BufferAttribute,
+  BufferGeometry,
+  Color,
+  Group,
+  ShaderMaterial,
+  Vector2,
+  Vector3,
+} from "three";
+import type { MotionValue } from "framer-motion";
+import { fragmentShader, vertexShader } from "./shaders";
+
+export type THeroPointer = {
+  /** Pointer position in the canvas, in normalized device coordinates (-1..1). */
+  x: number;
+  y: number;
+  inside: boolean;
+};
+
+/**
+ * The hero's easter egg, a small puzzle:
+ *  - idle: the normal cloud;
+ *  - charged: the pointer rested on the core; gravity builds and the rim
+ *    around the pointer pulses a word in Morse until it is typed;
+ *  - open: solved; the cloud has collapsed into a black hole.
+ */
+export type TGravityPhase = "idle" | "charged" | "open";
+
+export type TGravityState = {
+  phase: TGravityPhase;
+  /** Where to anchor the caption for this phase, in % of the canvas. */
+  left: number;
+  top: number;
+};
+
+type TPointCloudProps = {
+  count: number;
+  scrollProgress: MotionValue<number>;
+  pointer: MutableRefObject<THeroPointer>;
+  reduceMotion: boolean;
+  /** Set to true by the page once the puzzle is solved. */
+  unlocked: MutableRefObject<boolean>;
+  onGravityChange?: (state: TGravityState) => void;
+};
+
+/** Cloud radius in scene units (see buildGeometry). */
+const CLOUD_RADIUS = 1.55;
+/** The black hole's size relative to the cloud's scale. */
+const HOLE_SCALE = 0.52;
+/** Outer edge of the lensed halo, in black-hole units (see shaders.ts). */
+const HALO_EDGE = 1.95;
+/** Seconds the pointer must rest near the core to charge the puzzle. */
+const DWELL_SECONDS = 3;
+/** Once solved, resting this long reopens the black hole. */
+const DWELL_SOLVED_SECONDS = 1;
+/** How far (NDC) the pointer may drift and still count as resting. */
+const DWELL_DRIFT = 0.06;
+
+/** Morse for the answer, played by the rim while charged. */
+const MORSE = "... - .- -.--";
+const MORSE_UNIT = 0.16;
+
+const MORSE_STEPS = MORSE.split(" ").flatMap((letter, letterIndex, letters) => [
+  ...Array.from(letter).flatMap((symbol, symbolIndex) => [
+    { on: true, units: symbol === "." ? 1 : 3 },
+    ...(symbolIndex < letter.length - 1 ? [{ on: false, units: 1 }] : []),
+  ]),
+  { on: false, units: letterIndex < letters.length - 1 ? 3 : 7 },
+]);
+const MORSE_TOTAL = MORSE_STEPS.reduce((sum, step) => sum + step.units, 0);
+
+const morseOn = (seconds: number) => {
+  let units = (seconds / MORSE_UNIT) % MORSE_TOTAL;
+  for (const step of MORSE_STEPS) {
+    if (units < step.units) return step.on;
+    units -= step.units;
+  }
+  return false;
+};
+
+const buildGeometry = (count: number): BufferGeometry => {
+  const positions = new Float32Array(count * 3);
+  const randoms = new Float32Array(count);
+  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+
+  // Fibonacci sphere: an even spread of points, then a little radial jitter.
+  for (let i = 0; i < count; i += 1) {
+    const y = 1 - (i / (count - 1)) * 2;
+    const ring = Math.sqrt(1 - y * y);
+    const theta = goldenAngle * i;
+    const radius = CLOUD_RADIUS + (Math.random() - 0.5) * 0.2;
+    positions[i * 3] = Math.cos(theta) * ring * radius;
+    positions[i * 3 + 1] = y * radius;
+    positions[i * 3 + 2] = Math.sin(theta) * ring * radius;
+    randoms[i] = Math.random();
+  }
+
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new BufferAttribute(positions, 3));
+  geometry.setAttribute("aRandom", new BufferAttribute(randoms, 1));
+  return geometry;
+};
+
+const PointCloud = ({
+  count,
+  scrollProgress,
+  pointer,
+  reduceMotion,
+  unlocked,
+  onGravityChange,
+}: TPointCloudProps) => {
+  const groupRef = useRef<Group>(null);
+  const phaseRef = useRef<TGravityPhase>("idle");
+  const chargedFor = useRef(0);
+  const dwell = useRef({ seconds: 0, x: 0, y: 0 });
+  const center = useMemo(() => new Vector3(), []);
+  const size = useThree((state) => state.size);
+  const viewport = useThree((state) => state.viewport);
+  const gl = useThree((state) => state.gl);
+  const camera = useThree((state) => state.camera);
+
+  const geometry = useMemo(() => buildGeometry(count), [count]);
+  const material = useMemo(
+    () =>
+      new ShaderMaterial({
+        vertexShader,
+        fragmentShader,
+        transparent: true,
+        depthWrite: false,
+        blending: AdditiveBlending,
+        uniforms: {
+          uTime: { value: 0 },
+          uScatter: { value: 0 },
+          uPixelRatio: { value: 1 },
+          uSize: { value: 13 },
+          uAspect: { value: 1 },
+          uPointer: { value: new Vector2(10, 10) },
+          uPointerStrength: { value: 0 },
+          uHole: { value: 0 },
+          uHoleScale: { value: 1 },
+          uPull: { value: 0 },
+          uMorse: { value: 1 },
+          uColor: { value: new Color("#64ffda") },
+          uHotColor: { value: new Color("#fff1d6") },
+        },
+      }),
+    []
+  );
+
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  useEffect(() => () => material.dispose(), [material]);
+
+  // Wide screens: the sphere sits to the right of the text. Narrow: centred
+  // behind it, scaled down to fit.
+  const wide = size.width >= 900;
+  const scale = wide ? 0.8 : Math.min(1, viewport.width / 3.6);
+  const offsetX = wide ? viewport.width * 0.25 : 0;
+  const offsetY = wide ? 0 : viewport.height * 0.12;
+
+  useFrame((_, delta) => {
+    const uniforms = material.uniforms;
+    const dt = Math.min(delta, 0.05);
+    const target = pointer.current;
+
+    if (!reduceMotion) uniforms.uTime.value += dt;
+    uniforms.uPixelRatio.value = gl.getPixelRatio();
+    uniforms.uAspect.value = size.width / Math.max(size.height, 1);
+
+    const ease = Math.min(1, dt * 5);
+    uniforms.uScatter.value +=
+      (scrollProgress.get() - uniforms.uScatter.value) * ease;
+
+    const pointerValue = uniforms.uPointer.value as Vector2;
+    if (target.inside) {
+      pointerValue.x += (target.x - pointerValue.x) * Math.min(1, dt * 8);
+      pointerValue.y += (target.y - pointerValue.y) * Math.min(1, dt * 8);
+    }
+    uniforms.uPointerStrength.value +=
+      ((target.inside ? 1 : 0) - uniforms.uPointerStrength.value) * ease;
+
+    // Easter egg (see TGravityPhase). Once charged or open, the state holds
+    // until the pointer leaves 130% of the radius, so the edge can't flicker.
+    center.set(offsetX, offsetY, 0).project(camera);
+    const aspect = size.width / Math.max(size.height, 1);
+    const unitsToNdc = 2 / viewport.height;
+    const radius = CLOUD_RADIUS * scale * unitsToNdc;
+    const distance = Math.hypot(
+      (target.x - center.x) * aspect,
+      target.y - center.y
+    );
+    const rest = dwell.current;
+    const nearCore = !reduceMotion && target.inside && distance < radius * 0.6;
+    if (!nearCore || Math.hypot(target.x - rest.x, target.y - rest.y) > DWELL_DRIFT) {
+      rest.seconds = 0;
+      rest.x = target.x;
+      rest.y = target.y;
+    } else {
+      rest.seconds += dt;
+    }
+
+    const within = !reduceMotion && target.inside && distance < radius * 1.3;
+    const solved = unlocked.current;
+    const dwellNeeded = solved ? DWELL_SOLVED_SECONDS : DWELL_SECONDS;
+    const previous = phaseRef.current;
+    let phase: TGravityPhase = "idle";
+    if (previous !== "idle") {
+      phase = within ? (solved ? "open" : "charged") : "idle";
+    } else if (rest.seconds >= dwellNeeded) {
+      phase = solved ? "open" : "charged";
+    }
+    if (phase !== previous) {
+      phaseRef.current = phase;
+      chargedFor.current = 0;
+      // The clue sits in the well around the pointer; the time readout under
+      // the black hole's halo.
+      const anchor =
+        phase === "charged"
+          ? { x: target.x, y: target.y }
+          : { x: center.x, y: center.y - HALO_EDGE * HOLE_SCALE * scale * unitsToNdc };
+      onGravityChange?.({
+        phase,
+        left: ((anchor.x + 1) / 2) * 100,
+        top: ((1 - anchor.y) / 2) * 100,
+      });
+    }
+    chargedFor.current += dt;
+
+    uniforms.uHoleScale.value = HOLE_SCALE * scale;
+    const pull =
+      phase === "charged" ? 1 : phase === "open" ? 0 : Math.min(1, rest.seconds / dwellNeeded);
+    uniforms.uPull.value += (pull - uniforms.uPull.value) * ease;
+    const morse = phase === "charged" ? (morseOn(chargedFor.current) ? 1 : 0) : 1;
+    uniforms.uMorse.value += (morse - uniforms.uMorse.value) * Math.min(1, dt * 30);
+    const open = phase === "open" ? 1 : 0;
+    uniforms.uHole.value +=
+      (open - uniforms.uHole.value) * Math.min(1, dt * (open ? 1.3 : 2.2));
+
+    const group = groupRef.current;
+    if (group && !reduceMotion) {
+      group.rotation.y += dt * 0.06;
+      const tiltX = target.inside ? -target.y * 0.18 : 0;
+      group.rotation.x += (tiltX - group.rotation.x) * ease * 0.5;
+    }
+  });
+
+  return (
+    <group
+      ref={groupRef}
+      position={[offsetX, offsetY, 0]}
+      scale={[scale, scale, scale]}
+    >
+      <points geometry={geometry} material={material} />
+    </group>
+  );
+};
+
+type THeroSceneProps = {
+  scrollProgress: MotionValue<number>;
+  pointer: MutableRefObject<THeroPointer>;
+  /** False when the hero is offscreen or the tab is hidden: rendering stops. */
+  active: boolean;
+  reduceMotion: boolean;
+  /** Fewer points on small or touch screens. */
+  dense: boolean;
+  unlocked: MutableRefObject<boolean>;
+  onGravityChange?: (state: TGravityState) => void;
+};
+
+const HeroScene = ({
+  scrollProgress,
+  pointer,
+  active,
+  reduceMotion,
+  dense,
+  unlocked,
+  onGravityChange,
+}: THeroSceneProps) => (
+  <Canvas
+    className="hero-canvas"
+    aria-hidden="true"
+    dpr={[1, 1.5]}
+    camera={{ position: [0, 0, 5], fov: 45 }}
+    gl={{ antialias: false, alpha: true, powerPreference: "high-performance" }}
+    frameloop={reduceMotion ? "demand" : active ? "always" : "never"}
+  >
+    <PointCloud
+      count={dense ? 9000 : 3500}
+      scrollProgress={scrollProgress}
+      pointer={pointer}
+      reduceMotion={reduceMotion}
+      unlocked={unlocked}
+      onGravityChange={onGravityChange}
+    />
+  </Canvas>
+);
+
+export default HeroScene;
