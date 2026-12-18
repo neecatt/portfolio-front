@@ -300,16 +300,27 @@ html.has-custom-cursor, html.has-custom-cursor * { cursor: none !important; }
 .vice-sign.is-script { font: 400 64px/1 var(--vice-script); letter-spacing: 0; }
 .vice-neon.is-glow .vice-sign { fill: none !important; stroke: inherit; stroke-width: 7; }
 .vice-road { fill: #0d0318; }
-.vice-lane { fill: #ffd58a; opacity: .18; }
+.vice-curb { fill: #ff8a7a; opacity: .35; }
+.vice-lane { stroke: #ffd58a; stroke-width: 1.5; stroke-dasharray: 18 16; opacity: .3; }
 .vice-car { animation: vice-drive 12s linear infinite; }
 .vice-car.is-reverse { animation-direction: reverse; }
-@keyframes vice-drive { from { transform: translateX(-80px); } to { transform: translateX(1680px); } }
+@keyframes vice-drive { from { transform: translateX(-180px); } to { transform: translateX(1720px); } }
+.vice-car-glow { opacity: .5; }
+.vice-car-headlight { fill: #fff6d8; }
+.vice-car-taillight { fill: #ff2d55; }
+.vice-cab-sign { fill: #fff1b0; stroke: #12061f; stroke-width: .8; }
+.vice-tyre { fill: #0b0315; }
+.vice-rim { fill: #8d7aa8; }
+.vice-spoke { stroke: #0b0315; stroke-width: 1.2; }
+.vice-wheel { animation: vice-spin .5s linear infinite; }
+@keyframes vice-spin { to { transform: rotate(360deg); } }
 .vice-palm { position: absolute; bottom: -1%; height: clamp(260px, 66vh, 700px); width: auto; fill: #0b0315; transform-origin: 50% 100%; animation: vice-sway 7s ease-in-out infinite alternate; }
 .vice-palm-left { left: max(-6vw, -60px); }
 .vice-palm-right { right: max(-6vw, -60px); animation-duration: 8.5s; animation-delay: -3s; }
 .vice-palm-ring { fill: #1a0628; }
 @keyframes vice-sway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.4deg); } }
-@media (prefers-reduced-motion: reduce) { .vice-car { display: none; } }
+/* Without motion the traffic stays parked along the kerb. */
+@media (prefers-reduced-motion: reduce) { .vice-car { animation: none !important; transform: translateX(var(--park)); } .vice-wheel { animation: none !important; } }
 @media (max-width: 767px) {
   .vice-backdrop { opacity: .8; }
   .vice-backdrop::after { background: linear-gradient(to bottom, rgba(18,6,31,.55) 0%, rgba(18,6,31,.7) 55%, rgba(18,6,31,.35) 100%); }

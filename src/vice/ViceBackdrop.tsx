@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 /**
  * Vice mode's backdrop, fixed inside the frame behind every page: a coastal
  * dusk in the spirit of a certain sunshine state. A low sun blooming over the
@@ -64,14 +66,83 @@ const GLITTER = (() => {
   });
 })();
 
-/** Cars on the coast road: headlights going one way, taillights the other. */
-const CARS = [
-  { lane: 856, color: "#fff1c9", duration: 11, delay: -2, reverse: false },
-  { lane: 856, color: "#fff1c9", duration: 14, delay: -9, reverse: false },
-  { lane: 872, color: "#ff3d5a", duration: 12, delay: -5, reverse: true },
-  { lane: 872, color: "#ff3d5a", duration: 16, delay: -12, reverse: true },
-  { lane: 872, color: "#ff3d5a", duration: 9, delay: -1, reverse: true },
+type TCarModel = "wedge" | "cab" | "cruiser" | "hatch";
+
+/**
+ * Side views of four invented 80s cars, in a 100-wide box: rear bumper at
+ * x 0, nose at x 100, the road at y 0. A wedge sports car, a cab, a
+ * convertible and a hatchback. Nods to the era, no real makes.
+ */
+const CAR_MODELS: Record<TCarModel, { body: string; glass: string[]; wheels: [number, number] }> = {
+  wedge: {
+    body: "M2 -5L1 -13L24 -15L44 -24L60 -24L72 -16L97 -12L100 -7L98 -4L3 -4Z",
+    glass: ["M46 -22L59 -22L68 -16L40 -16Z"],
+    wheels: [20, 80],
+  },
+  cab: {
+    body: "M2 -4L0 -15L17 -16L27 -27L63 -27L73 -16L97 -14L100 -6L98 -4Z",
+    glass: ["M30 -25L44 -25L44 -17L25 -17Z", "M47 -25L61 -25L69 -17L47 -17Z"],
+    wheels: [20, 79],
+  },
+  cruiser: {
+    body: "M2 -5L1 -14L30 -15L41 -15L44 -22L46 -22L45 -15L95 -13L100 -9L99 -5Z",
+    glass: ["M41.5 -15L44.5 -21.5L45.6 -21.5L43.8 -15Z"],
+    wheels: [19, 80],
+  },
+  hatch: {
+    body: "M2 -4L1 -14L10 -16L30 -26L58 -27L70 -17L97 -14L100 -7L98 -4Z",
+    glass: ["M33 -24L48 -25L48 -17L22 -17Z", "M51 -25L57 -25L66 -17L51 -17Z"],
+    wheels: [21, 80],
+  },
+};
+
+type TCarStyle = CSSProperties & { "--park": string };
+
+/** The coast road's traffic: the far lane heads east, the near lane west, a little larger. */
+const CARS: {
+  model: TCarModel;
+  paint: string;
+  glow: string;
+  near: boolean;
+  duration: number;
+  delay: number;
+  park: number;
+}[] = [
+  { model: "wedge", paint: "#ff3ea5", glow: "#ff3ea5", near: false, duration: 8, delay: -2, park: 470 },
+  { model: "cab", paint: "#ffc23d", glow: "#ffb15e", near: false, duration: 13, delay: -9, park: 980 },
+  { model: "cruiser", paint: "#2fe0d6", glow: "#4ff0ff", near: true, duration: 10, delay: -3, park: 640 },
+  { model: "hatch", paint: "#e9dcff", glow: "#b47bff", near: true, duration: 15, delay: -11, park: 1150 },
 ];
+const FAR_LANE = { ground: 869, scale: 0.78 };
+const NEAR_LANE = { ground: 897, scale: 0.95 };
+
+/** One car, facing right: underglow, headlight beam, body, glass, lights and spinning wheels. */
+const Car = ({ model, paint, glow }: { model: TCarModel; paint: string; glow: string }) => {
+  const spec = CAR_MODELS[model];
+  return (
+    <g>
+      <ellipse cx="50" cy="0" rx="52" ry="3.5" fill={glow} className="vice-car-glow" />
+      <path d="M99 -10L165 -18L165 -1Z" fill="url(#vice-beam)" />
+      <path d={spec.body} fill={paint} />
+      <path d={spec.body} fill="url(#vice-car-shade)" />
+      {spec.glass.map((d) => (
+        <path key={d} d={d} fill="url(#vice-car-glass)" />
+      ))}
+      {model === "cab" && <rect x="38" y="-32" width="14" height="5" rx="1" className="vice-cab-sign" />}
+      <rect x="95.5" y="-11.5" width="4.5" height="3" rx="1" className="vice-car-headlight" />
+      <rect x="0.5" y="-12.5" width="3" height="4" rx="1" className="vice-car-taillight" />
+      {spec.wheels.map((x) => (
+        <g key={x} transform={`translate(${x} -5)`}>
+          <g className="vice-wheel">
+            <circle r="7" className="vice-tyre" />
+            <circle r="3.8" className="vice-rim" />
+            <path d="M-3.8 0H3.8M0 -3.8V3.8" className="vice-spoke" />
+          </g>
+        </g>
+      ))}
+    </g>
+  );
+};
 
 /** Long, thin dusk clouds, lit from below. */
 const CLOUDS = [
@@ -192,6 +263,20 @@ const ViceBackdrop = () => (
           <stop offset="0" stopColor="#5b1d6e" />
           <stop offset="1" stopColor="#ff8a7a" />
         </linearGradient>
+        <linearGradient id="vice-car-shade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff6e0" stopOpacity="0.45" />
+          <stop offset="0.35" stopColor="#fff6e0" stopOpacity="0" />
+          <stop offset="0.7" stopColor="#12061f" stopOpacity="0.15" />
+          <stop offset="1" stopColor="#12061f" stopOpacity="0.55" />
+        </linearGradient>
+        <linearGradient id="vice-car-glass" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffd9b0" />
+          <stop offset="1" stopColor="#2a1040" />
+        </linearGradient>
+        <linearGradient id="vice-beam" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#fff3d0" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#fff3d0" stopOpacity="0" />
+        </linearGradient>
         <linearGradient id="vice-sea" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#ff9c86" />
           <stop offset="0.12" stopColor="#c45a8c" />
@@ -244,18 +329,27 @@ const ViceBackdrop = () => (
 
       {/* The coast road and its traffic */}
       <rect y="846" width={W} height="54" className="vice-road" />
-      <rect y="864" width={W} height="2" className="vice-lane" />
-      {CARS.map((car, index) => (
-        <g
-          key={index}
-          className={car.reverse ? "vice-car is-reverse" : "vice-car"}
-          style={{ animationDuration: `${car.duration}s`, animationDelay: `${car.delay}s` }}
-        >
-          <rect x={car.reverse ? 12 : -46} y={car.lane - 1} width="44" height="2" rx="1" fill={car.color} opacity="0.35" />
-          <circle cx="0" cy={car.lane} r="2.6" fill={car.color} />
-          <circle cx="9" cy={car.lane} r="2.6" fill={car.color} />
-        </g>
-      ))}
+      <rect y="846" width={W} height="1.5" className="vice-curb" />
+      <line x1="0" x2={W} y1="873" y2="873" className="vice-lane" />
+      {CARS.map((car) => {
+        const lane = car.near ? NEAR_LANE : FAR_LANE;
+        const style: TCarStyle = {
+          animationDuration: `${car.duration}s`,
+          animationDelay: `${car.delay}s`,
+          "--park": `${car.park}px`,
+        };
+        // Near-lane cars face west: mirrored inside their own box.
+        const place = car.near
+          ? `translate(${100 * lane.scale} ${lane.ground}) scale(${-lane.scale} ${lane.scale})`
+          : `translate(0 ${lane.ground}) scale(${lane.scale})`;
+        return (
+          <g key={car.model} className={car.near ? "vice-car is-reverse" : "vice-car"} style={style}>
+            <g transform={place}>
+              <Car model={car.model} paint={car.paint} glow={car.glow} />
+            </g>
+          </g>
+        );
+      })}
     </svg>
     <Palm className="vice-palm vice-palm-left" />
     <Palm className="vice-palm vice-palm-right" mirrored />
