@@ -19,6 +19,7 @@ import {
   TagCloseButton,
 } from "@chakra-ui/react";
 import { TProject } from "../../types/project.type";
+import { ProjectVisualFields, TProjectVisualPatch } from "./ProjectVisualFields";
 
 interface EditProjectModalProps {
   isOpen: boolean;
@@ -33,6 +34,7 @@ interface EditProjectModalProps {
   setTechInput: (value: string) => void;
   addTechItem: () => void;
   removeTechItem: (item: string) => void;
+  patchProject: (patch: Partial<TProjectVisualPatch>) => void;
   updateProject: (e: React.FormEvent) => void;
 }
 
@@ -45,6 +47,7 @@ export const EditProjectModal: React.FC<EditProjectModalProps> = ({
   setTechInput,
   addTechItem,
   removeTechItem,
+  patchProject,
   updateProject,
 }) => {
   return (
@@ -164,6 +167,15 @@ export const EditProjectModal: React.FC<EditProjectModalProps> = ({
                   <option value="AI">AI</option>
                 </Select>
               </Box>
+
+              <ProjectVisualFields
+                idPrefix="edit-project"
+                thumbnail={projectForm.thumbnail}
+                thumbnailUrl={projectForm.thumbnailUrl}
+                featured={projectForm.featured}
+                sortOrder={projectForm.sortOrder}
+                onPatch={patchProject}
+              />
 
               <Box>
                 <Text color="gray.300" mb={1}>

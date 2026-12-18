@@ -15,6 +15,8 @@ import {
 } from "../../components/Admin";
 import { TJob } from "../../types/job.type";
 import { TProject } from "../../types/project.type";
+import { TProjectVisualPatch } from "../../components/Admin/ProjectVisualFields";
+import { EducationManager } from "../../components/Admin/EducationManager";
 import { useApi } from "../../hooks/useApi";
 import { useForm } from "../../hooks/useForm";
 
@@ -83,6 +85,9 @@ const Admin: React.FC = () => {
       websiteLink: "",
       techStack: [],
       category: "Full-Stack",
+      thumbnail: null,
+      featured: false,
+      sortOrder: 0,
     },
     onSubmit: async (data) => {},
   });
@@ -150,6 +155,18 @@ const Admin: React.FC = () => {
     }));
   };
 
+  const patchProject = (patch: Partial<TProjectVisualPatch>) => {
+    setProjectForm((prev) => ({ ...prev, ...patch }));
+  };
+
+  // thumbnailUrl is computed by the API (or a local preview); never send it back.
+  const toProjectPayload = ({ thumbnailUrl: _preview, ...project }: TProject): TProject => ({
+    ...project,
+    techStack: project.techStack.map((tech) =>
+      typeof tech === "string" ? tech : tech.name
+    ),
+  });
+
   const addTechItem = () => {
     if (techInput.trim()) {
       const newTech = techInput.trim();
@@ -179,12 +196,7 @@ const Admin: React.FC = () => {
   const submitProject = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const formattedProject = {
-        ...projectForm,
-        techStack: projectForm.techStack.map((tech) =>
-          typeof tech === "string" ? tech : tech.name
-        ),
-      };
+      const formattedProject = toProjectPayload(projectForm);
 
       const createdProject = await createProject(formattedProject);
 
@@ -261,12 +273,7 @@ const Admin: React.FC = () => {
   const handleUpdateProject = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const formattedProject = {
-        ...projectForm,
-        techStack: projectForm.techStack.map((tech) =>
-          typeof tech === "string" ? tech : tech.name
-        ),
-      };
+      const formattedProject = toProjectPayload(projectForm);
 
       await updateProject(currentItemId, formattedProject);
 
@@ -358,7 +365,7 @@ const Admin: React.FC = () => {
   };
 
   return (
-    <Box color="white" h="calc(100vh - 3.8rem)" position="relative">
+    <Box color="white" h="calc(100vh - 3.8rem)" position="relative" pt="4rem">
       <Flex direction={{ base: "column", lg: "row" }} h="100%">
         <Box h="100%" position="sticky" top="0">
           <AdminSidebar
@@ -392,6 +399,8 @@ const Admin: React.FC = () => {
             </Box>
           )}
 
+          {activeSection === "education" && <EducationManager />}
+
           {activeSection === "projects" && (
             <Box>
               <ProjectForm
@@ -401,6 +410,7 @@ const Admin: React.FC = () => {
                 setTechInput={setTechInput}
                 addTechItem={addTechItem}
                 removeTechItem={removeTechItem}
+                patchProject={patchProject}
                 submitProject={submitProject}
               />
               <ProjectList
@@ -437,6 +447,7 @@ const Admin: React.FC = () => {
         setTechInput={setTechInput}
         addTechItem={addTechItem}
         removeTechItem={removeTechItem}
+        patchProject={patchProject}
         updateProject={handleUpdateProject}
       />
 

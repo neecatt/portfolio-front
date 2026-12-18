@@ -2,6 +2,7 @@
 import React from 'react';
 import { Box, Flex, Text, Input, Textarea, Select, Button, Tag, TagLabel, TagCloseButton } from '@chakra-ui/react';
 import { TProject } from '../../types/project.type';
+import { ProjectVisualFields, TProjectVisualPatch } from './ProjectVisualFields';
 
 interface ProjectFormProps {
   projectForm: TProject;
@@ -10,6 +11,7 @@ interface ProjectFormProps {
   setTechInput: (value: string) => void;
   addTechItem: () => void;
   removeTechItem: (item: string) => void;
+  patchProject: (patch: Partial<TProjectVisualPatch>) => void;
   submitProject: (e: React.FormEvent) => void;
 }
 
@@ -20,6 +22,7 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
   setTechInput,
   addTechItem,
   removeTechItem,
+  patchProject,
   submitProject
 }) => {
   return (
@@ -113,6 +116,15 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({
             </Select>
           </Box>
           
+          <ProjectVisualFields
+            idPrefix="new-project"
+            thumbnail={projectForm.thumbnail}
+            thumbnailUrl={projectForm.thumbnailUrl}
+            featured={projectForm.featured}
+            sortOrder={projectForm.sortOrder}
+            onPatch={patchProject}
+          />
+
           <Box>
             <Text color="gray.300" mb={1}>Tech Stack</Text>
             <Flex mb={2}>
