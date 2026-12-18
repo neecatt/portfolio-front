@@ -253,6 +253,10 @@ html.has-custom-cursor, html.has-custom-cursor * { cursor: none !important; }
 .theme-lock-hint::before { content: "› "; color: #ff3ea5; }
 .theme-lock-close { position: absolute; top: .35rem; right: .45rem; padding: .25rem .4rem; border: 0; background: none; color: var(--faint); font: 1rem/1 var(--mono); cursor: pointer; }
 .theme-lock-close:hover { color: var(--text-strong); }
+.theme-lock-field { display: block; margin-top: .85rem; }
+.theme-lock-field input { width: 100%; padding: .6rem .7rem; border: 1px solid rgba(255,62,165,.45); background: rgba(var(--ink-rgb), .04); color: var(--text-strong); font: 16px/1.2 var(--mono); letter-spacing: .3em; text-transform: uppercase; border-radius: 0; }
+.theme-lock-field input::placeholder { font-size: .7rem; letter-spacing: .2em; color: var(--faint); }
+.theme-lock-field input:focus { outline: none; border-color: #ff3ea5; box-shadow: 0 0 14px rgba(255,62,165,.3); }
 
 /* Mission banner and the unlock sunset */
 .vice-banner-host { position: fixed; top: 22%; left: 50%; z-index: 9500; transform: translateX(-50%); pointer-events: none; }

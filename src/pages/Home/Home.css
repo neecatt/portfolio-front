@@ -7,6 +7,7 @@
 /* On paper the cloud's dark points sit behind dark text on narrow screens: keep them quieter. */
 @media (max-width: 899px) { :root[data-scheme="light"] .hero-visual { opacity: .38; } }
 .hero-visual-inner, .hero-canvas { width: 100%; height: 100%; }
+.hero-captions { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .hero-dilation { position: absolute; transform: translateX(-50%); pointer-events: none; }
 .hero-clue { transform: translate(-50%, 2.4rem); }
 .hero-dilation-inner { display: grid; justify-items: center; gap: .45rem; font: .6rem/1.2 var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--faint); white-space: nowrap; }
@@ -23,6 +24,12 @@
 .hero-morse { display: flex; gap: 1.1rem; font-size: .8rem; letter-spacing: .1em; color: rgba(var(--warm-rgb), .75); }
 .hero-slots { display: flex; gap: .7rem; font-size: .9rem; letter-spacing: 0; color: rgb(var(--warm-rgb)); }
 .hero-slots span { width: 1ch; text-align: center; }
+/* The answer field sits invisibly over the slots: tapping them opens a phone's
+   keyboard; 16px keeps iOS from zooming in. */
+.hero-answer { position: absolute; left: 50%; z-index: 1; width: 10rem; height: 2.4rem; margin-top: 4.1rem; transform: translateX(-50%); pointer-events: auto; }
+.hero-answer input { width: 100%; height: 100%; padding: 0; border: 0; background: none; color: transparent; caret-color: transparent; font-size: 16px; opacity: 0; cursor: text; }
+.hero-dilation-inner { position: relative; }
+.hero-visual { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .hero-slots .is-next { animation: slot-blink 1s steps(1) infinite; }
 .hero-slots.is-wrong { color: var(--danger); }
 @keyframes slot-blink { 50% { opacity: .25; } }
@@ -66,6 +73,13 @@
   .hero-intro { margin-top: 1.25rem; font-size: .97rem; line-height: 1.7; }
   .hero-actions { margin-top: 1.75rem; gap: 1rem 1.5rem; }
   .hero-socials { position: static; align-self: flex-start; margin: 1.5rem 0 0 -.65rem; }
+  /* The cloud sits above the name here, so while the puzzle is charged or
+     open the text steps back and the clue sits in the well itself. */
+  .hero-content, .hero-socials { transition: filter .6s var(--ease-out); }
+  .hero.is-gravity .hero-content, .hero.is-gravity .hero-socials { filter: opacity(.08); }
+  .hero-morse { gap: .75rem; }
+  .hero-clue { transform: translate(-50%, -50%); }
+  .hero-dilation-inner { max-width: calc(100vw - 4.5rem); white-space: normal; text-align: center; }
 }
 
 /* Sections */

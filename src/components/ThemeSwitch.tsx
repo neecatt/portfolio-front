@@ -2,7 +2,8 @@ import { MouseEvent, useCallback, useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { TTheme, useTheme } from "../context/ThemeContext";
-import { EASE_OUT, ScrambleText, useScramble } from "../motion";
+import { EASE_OUT, ScrambleText, useFinePointer, useScramble } from "../motion";
+import { enterCheatCode } from "../vice/events";
 
 // Listed top to bottom; the column reads upward, so Dark sits at the bottom
 // and the hidden slot at the top.
@@ -32,6 +33,9 @@ type TLockPanelProps = { knocks: number; onClose: () => void };
 /** What the locked slot says when knocked on. */
 const LockPanel = ({ knocks, onClose }: TLockPanelProps) => {
   const [timeHints, setTimeHints] = useState(0);
+  // Without a keyboard there is nowhere to type "anywhere": touch gets a field.
+  const finePointer = useFinePointer();
+  const [code, setCode] = useState("");
   const level = Math.max(timeHints, Math.min(knocks - 1, HINT_DELAYS.length));
 
   useEffect(() => {
@@ -63,8 +67,32 @@ const LockPanel = ({ knocks, onClose }: TLockPanelProps) => {
       </button>
       <ScrambleText className="theme-lock-denied" text="Access denied" trigger="mount" duration={600} />
       <p>Some modes don&apos;t come from a switch. This one answers to a cheat code.</p>
-      {level >= 1 && <p className="theme-lock-hint">Seven letters. Type it anywhere. No enter key.</p>}
+      {level >= 1 && (
+        <p className="theme-lock-hint">
+          {finePointer ? "Seven letters. Type it anywhere. No enter key." : "Seven letters. No enter key."}
+        </p>
+      )}
       {level >= 2 && <p className="theme-lock-hint">The state the next Vice City calls home.</p>}
+      {!finePointer && (
+        <label className="theme-lock-field">
+          <span className="sr-only">Cheat code</span>
+          <input
+            type="text"
+            value={code}
+            placeholder="Punch in a code"
+            maxLength={10}
+            autoCapitalize="characters"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            onChange={(event) => {
+              const next = event.target.value.toUpperCase().replace(/[^A-Z]/g, "");
+              setCode(next);
+              enterCheatCode(next);
+            }}
+          />
+        </label>
+      )}
     </motion.div>
   );
 };

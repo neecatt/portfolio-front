@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useTheme } from "../context/ThemeContext";
-import { clearWantedLevel, showViceBanner } from "./events";
+import { clearWantedLevel, onCheatCodeEntered, showViceBanner } from "./events";
 
 /** The unlock. Hinted at by the locked switch; never written out on the page. */
 const UNLOCK = "LEONIDA";
@@ -88,14 +88,9 @@ const CheatCodes = () => {
     };
   }, [celebrating]);
 
-  useEffect(() => {
-    if (pathname.startsWith("/admin")) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.metaKey || event.ctrlKey || event.altKey || isTypingField(event.target)) return;
-      if (!/^[a-z]$/i.test(event.key)) return;
-      typed.current = (typed.current + event.key.toUpperCase()).slice(-LONGEST);
-      const code = typed.current;
-
+  /** Runs a cheat if the letters so far end with one; returns whether one ran. */
+  const tryCheat = useCallback(
+    (code: string): boolean => {
       if (code.endsWith(UNLOCK)) {
         typed.current = "";
         enterVice();
@@ -117,11 +112,31 @@ const CheatCodes = () => {
         typed.current = "";
         clearWantedLevel();
         showViceBanner({ kicker: "Cheat activated", title: "Never wanted", note: "Stars cleared. Act natural." });
+      } else {
+        return false;
       }
+      return true;
+    },
+    [enterVice, viceUnlocked]
+  );
+
+  useEffect(() => {
+    if (pathname.startsWith("/admin")) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || isTypingField(event.target)) return;
+      if (!/^[a-z]$/i.test(event.key)) return;
+      typed.current = (typed.current + event.key.toUpperCase()).slice(-LONGEST);
+      if (tryCheat(typed.current)) typed.current = "";
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [pathname, enterVice, viceUnlocked]);
+    const stopEntries = onCheatCodeEntered((code) => {
+      tryCheat(code.toUpperCase().replace(/[^A-Z]/g, ""));
+    });
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      stopEntries();
+    };
+  }, [pathname, tryCheat]);
 
   return <AnimatePresence>{celebrating && <UnlockSunset />}</AnimatePresence>;
 };

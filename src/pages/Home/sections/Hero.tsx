@@ -70,7 +70,30 @@ const HoldStill = ({ left, top }: TAnchor) => {
  */
 const MorsePuzzle = ({ left, top, onSolve }: TMorsePuzzleProps) => {
   const { puzzle } = useCopy();
+  const finePointer = useFinePointer();
+  const scrollRef = useScrollContainer();
+  const inputRef = useRef<HTMLInputElement>(null);
   const answer = puzzle.answer;
+
+  // Focusing and typing in the field would scroll it into view and scatter
+  // the cloud: while it has focus, the frame stays where it was.
+  const releaseScroll = useRef<(() => void) | null>(null);
+  const holdScroll = () => {
+    const frame = scrollRef.current;
+    if (!frame) return;
+    const top = frame.scrollTop;
+    const restore = () => {
+      if (frame.scrollTop !== top) frame.scrollTop = top;
+    };
+    frame.addEventListener("scroll", restore);
+    releaseScroll.current?.();
+    releaseScroll.current = () => frame.removeEventListener("scroll", restore);
+  };
+  const letScroll = () => {
+    releaseScroll.current?.();
+    releaseScroll.current = null;
+  };
+  useEffect(() => letScroll, []);
   const clue = toMorse(answer).map((letter) =>
     Array.from(letter, (symbol) => (symbol === "." ? "·" : "—")).join(" ")
   );
@@ -90,6 +113,8 @@ const MorsePuzzle = ({ left, top, onSolve }: TMorsePuzzleProps) => {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
+      // Typing into the answer field is handled by its own change event.
+      if (event.target === inputRef.current) return;
       if (event.key === "Backspace") {
         setGuess((current) => current.slice(0, -1));
         return;
@@ -106,6 +131,7 @@ const MorsePuzzle = ({ left, top, onSolve }: TMorsePuzzleProps) => {
   useEffect(() => {
     if (guess.length < answer.length) return;
     if (guess === answer) {
+      inputRef.current?.blur();
       onSolve();
       return;
     }
@@ -133,7 +159,27 @@ const MorsePuzzle = ({ left, top, onSolve }: TMorsePuzzleProps) => {
             <span key={index}>{letter}</span>
           ))}
         </span>
+        <label className="hero-answer">
+          <span className="sr-only">Your answer</span>
+          <input
+            ref={inputRef}
+            type="text"
+            value={guess}
+            maxLength={answer.length}
+            autoCapitalize="none"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="done"
+            onFocus={holdScroll}
+            onBlur={letScroll}
+            onChange={(event) =>
+              setGuess(event.target.value.toLowerCase().replace(/[^a-z]/g, "").slice(0, answer.length))
+            }
+          />
+        </label>
         <motion.span
+          aria-hidden="true"
           className={`hero-slots${wrong ? " is-wrong" : ""}`}
           animate={wrong ? { x: [0, -6, 6, -4, 4, 0] } : { x: 0 }}
           transition={{ duration: 0.4 }}
@@ -155,7 +201,9 @@ const MorsePuzzle = ({ left, top, onSolve }: TMorsePuzzleProps) => {
         <span className="hero-hint">
           {hintLevel >= 2
             ? puzzle.lastHint
-            : "Decode it · type the word"}
+            : finePointer
+              ? "Decode it · type the word"
+              : "Decode it · tap the blanks to type"}
         </span>
       </motion.div>
     </div>
@@ -418,7 +466,7 @@ const Hero = () => {
   const [webgl] = useState(supportsWebGL);
   const { theme } = useTheme();
   const { site, eyebrow, puzzle } = useCopy();
-  const pointer = useRef<THeroPointer>({ x: 0, y: 0, inside: false });
+  const pointer = useRef<THeroPointer>({ x: 0, y: 0, inside: false, touch: false });
   const [gravity, setGravity] = useState<TGravityState | null>(null);
   const unlocked = useRef(false);
   const solvePuzzle = useCallback(() => {
@@ -432,14 +480,28 @@ const Hero = () => {
     offset: ["start start", "end start"],
   });
 
-  const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
-    if (event.pointerType !== "mouse") return;
+  // A mouse steers by hovering. A finger presses and holds instead, so touch
+  // only counts while it is down; scrolling cancels it.
+  const trackPointer = (event: PointerEvent<HTMLElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
     pointer.current = {
       x: ((event.clientX - rect.left) / rect.width) * 2 - 1,
       y: -(((event.clientY - rect.top) / rect.height) * 2 - 1),
       inside: true,
+      touch: event.pointerType !== "mouse",
     };
+  };
+
+  const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
+    if (event.pointerType === "mouse" || event.buttons > 0) trackPointer(event);
+  };
+
+  const handlePointerDown = (event: PointerEvent<HTMLElement>) => {
+    if (event.pointerType !== "mouse") trackPointer(event);
+  };
+
+  const handlePointerRelease = (event: PointerEvent<HTMLElement>) => {
+    if (event.pointerType !== "mouse") pointer.current = { ...pointer.current, inside: false };
   };
 
   const handlePointerLeave = () => {
@@ -454,9 +516,12 @@ const Hero = () => {
   return (
     <section
       ref={sectionRef}
-      className="hero"
+      className={`hero${gravity?.phase === "charged" || gravity?.phase === "open" ? " is-gravity" : ""}`}
       aria-labelledby="hero-title"
       onPointerMove={handlePointerMove}
+      onPointerDown={handlePointerDown}
+      onPointerUp={handlePointerRelease}
+      onPointerCancel={handlePointerRelease}
       onPointerLeave={handlePointerLeave}
     >
       <div className="hero-visual" aria-hidden="true">
@@ -480,30 +545,36 @@ const Hero = () => {
                 onGravityChange={setGravity}
               />
             </motion.div>
-            <AnimatePresence mode="wait">
-              {gravity?.phase === "pulling" && (
-                <HoldStill key="hold" left={gravity.left} top={gravity.top} />
-              )}
-              {gravity?.phase === "charged" && (
-                <MorsePuzzle
-                  key={`puzzle-${puzzle.answer}`}
-                  left={gravity.left}
-                  top={gravity.top}
-                  onSolve={solvePuzzle}
-                />
-              )}
-              {gravity?.phase === "open" &&
-                (theme === "vice" ? (
-                  <MissionPassed key="mission" left={gravity.left} top={gravity.top} />
-                ) : (
-                  <TimeDilation key="dilation" left={gravity.left} top={gravity.top} />
-                ))}
-            </AnimatePresence>
           </Suspense>
         ) : (
           <div className="hero-fallback" />
         )}
       </div>
+
+      {/* Captions sit above the text: on phones the cloud is behind it. */}
+      {webgl && (
+        <div className="hero-captions">
+        <AnimatePresence mode="wait">
+          {gravity?.phase === "pulling" && (
+            <HoldStill key="hold" left={gravity.left} top={gravity.top} />
+          )}
+          {gravity?.phase === "charged" && (
+            <MorsePuzzle
+              key={`puzzle-${puzzle.answer}`}
+              left={gravity.left}
+              top={gravity.top}
+              onSolve={solvePuzzle}
+            />
+          )}
+          {gravity?.phase === "open" &&
+            (theme === "vice" ? (
+              <MissionPassed key="mission" left={gravity.left} top={gravity.top} />
+            ) : (
+              <TimeDilation key="dilation" left={gravity.left} top={gravity.top} />
+            ))}
+        </AnimatePresence>
+        </div>
+      )}
 
       <div className="hero-content">
         <motion.p

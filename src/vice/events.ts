@@ -29,6 +29,11 @@ const banners = createChannel<TViceBanner>();
 export const showViceBanner = banners.emit;
 export const onViceBanner = banners.subscribe;
 
+/** Codes punched into a field (phones have no keyboard to type "anywhere"). */
+const cheatEntries = createChannel<string>();
+export const enterCheatCode = cheatEntries.emit;
+export const onCheatCodeEntered = cheatEntries.subscribe;
+
 const wantedResets = createChannel<void>();
 export const clearWantedLevel = () => wantedResets.emit(undefined);
 export const onWantedLevelCleared = wantedResets.subscribe;

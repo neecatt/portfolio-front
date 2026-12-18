@@ -20,7 +20,10 @@ export type THeroPointer = {
   /** Pointer position in the canvas, in normalized device coordinates (-1..1). */
   x: number;
   y: number;
+  /** A mouse over the canvas, or a finger on it. */
   inside: boolean;
+  /** The last pointer was a finger or pen: it has no hover, so it can't rest. */
+  touch: boolean;
 };
 
 /**
@@ -225,13 +228,18 @@ const PointCloud = ({
     uniforms.uScatter.value +=
       (scrollProgress.get() - uniforms.uScatter.value) * ease;
 
+    // A finger can't hover: once the well is charged or open it stays put after
+    // the finger lifts, until the next touch lands somewhere else.
+    const settled = phaseRef.current === "charged" || phaseRef.current === "open";
+    const engaged = target.inside || (target.touch && settled);
+
     const pointerValue = uniforms.uPointer.value as Vector2;
     if (target.inside) {
       pointerValue.x += (target.x - pointerValue.x) * Math.min(1, dt * 8);
       pointerValue.y += (target.y - pointerValue.y) * Math.min(1, dt * 8);
     }
     uniforms.uPointerStrength.value +=
-      ((target.inside ? 1 : 0) - uniforms.uPointerStrength.value) * ease;
+      ((engaged ? 1 : 0) - uniforms.uPointerStrength.value) * ease;
 
     // Easter egg (see TGravityPhase). Once charged or open, the state holds
     // until the pointer leaves 130% of the radius, so the edge can't flicker.
@@ -253,7 +261,7 @@ const PointCloud = ({
       rest.seconds += dt;
     }
 
-    const within = !reduceMotion && target.inside && distance < radius * 1.3;
+    const within = !reduceMotion && engaged && distance < radius * 1.3;
     const solved = unlocked.current;
     const dwellNeeded = solved ? DWELL_SOLVED_SECONDS : DWELL_SECONDS;
     const previous = phaseRef.current;
