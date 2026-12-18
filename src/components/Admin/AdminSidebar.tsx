@@ -67,6 +67,16 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
           Experience
         </Button>
         <Button 
+          variant={activeSection === "education" ? "solid" : "outline"}
+          colorScheme={activeSection === "education" ? "teal" : "whiteAlpha"}
+          borderColor="whiteAlpha.300"
+          onClick={() => setActiveSection("education")}
+          _hover={{ bg: activeSection === "education" ? "" : "whiteAlpha.200" }}
+          fontFamily="mono"
+        >
+          Education
+        </Button>
+        <Button 
           variant={activeSection === "projects" ? "solid" : "outline"}
           colorScheme={activeSection === "projects" ? "teal" : "whiteAlpha"}
           borderColor="whiteAlpha.300"

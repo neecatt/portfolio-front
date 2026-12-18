@@ -1,0 +1,25 @@
+.missions { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.mission { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 2.5rem; align-items: start; padding: 2.25rem 0; border-top: 1px solid var(--line); }
+.missions > li:last-child .mission { border-bottom: 1px solid var(--line); }
+
+.orbit { width: 100%; height: auto; overflow: visible; }
+.orbit-path { fill: none; stroke: rgba(255,255,255,.18); stroke-width: .8; }
+.orbit-path.is-current { stroke: rgba(100,255,218,.45); stroke-dasharray: 2 4; }
+.orbit-trail { fill: none; stroke: var(--accent); stroke-width: 1; }
+.orbit-planet { fill: #050807; stroke: rgba(255,255,255,.55); stroke-width: .8; }
+.orbit-probe { fill: var(--accent); filter: drop-shadow(0 0 3px rgba(100,255,218,.8)); }
+
+.mission-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.2rem; margin: 0 0 .9rem; font-size: .66rem; letter-spacing: .18em; text-transform: uppercase; color: var(--faint); }
+.mission-index { color: var(--accent); }
+.mission-title { margin: 0; font-size: clamp(1.4rem, 2.6vw, 1.9rem); font-weight: 300; line-height: 1.25; color: #fff; }
+.mission-school { margin: .45rem 0 0; color: var(--accent); font-weight: 300; }
+.mission-location { color: var(--muted); }
+.mission-notes { display: grid; gap: .55rem; margin: 1.2rem 0 0; padding: 0; list-style: none; color: var(--muted); font-weight: 300; line-height: 1.6; }
+.mission-notes li { position: relative; padding-left: 1.3rem; }
+.mission-notes li::before { content: ""; position: absolute; left: 0; top: .8em; width: .6rem; height: 1px; background: var(--accent); }
+.mission-skeleton { height: 9rem; }
+
+@media (max-width: 640px) {
+  .mission { grid-template-columns: 1fr; gap: 1.25rem; }
+  .orbit { max-width: 10rem; }
+}

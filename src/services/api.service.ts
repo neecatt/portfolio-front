@@ -1,6 +1,7 @@
 import axios, { AxiosInstance, AxiosError, AxiosRequestConfig } from "axios";
 import { TProject } from "../types/project.type";
 import { TJob } from "../types/job.type";
+import { TEducation } from "../types/education.type";
 import { TProfile } from "../types/profile.type";
 
 export interface IHttpService {
@@ -20,6 +21,10 @@ export interface IApiService {
   updateExperience(id: string, experience: TJob): Promise<TJob>;
   updateExperienceOrder(id: string, sortOrder: number): Promise<TJob>;
   deleteExperience(id: string): Promise<void>;
+  getEducation(): Promise<TEducation[]>;
+  createEducation(education: TEducation): Promise<TEducation>;
+  updateEducation(id: number, education: TEducation): Promise<TEducation>;
+  deleteEducation(id: number): Promise<void>;
   updateResumeUrl(id: string, url: string): Promise<void>;
   getResumeUrl(id: string): Promise<{ link: string }>;
   uploadResume(id: string, file: File): Promise<{ link: string }>;
@@ -142,6 +147,22 @@ export class ApiService extends HttpService implements IApiService {
 
   async deleteExperience(id: string): Promise<void> {
     return this.delete(`/experience/${id}`);
+  }
+
+  public async getEducation(): Promise<TEducation[]> {
+    return this.get<TEducation[]>("/education");
+  }
+
+  async createEducation(education: TEducation): Promise<TEducation> {
+    return this.post<TEducation, TEducation>("/education", education);
+  }
+
+  async updateEducation(id: number, education: TEducation): Promise<TEducation> {
+    return this.patch<TEducation, TEducation>(`/education/${id}`, education);
+  }
+
+  async deleteEducation(id: number): Promise<void> {
+    return this.delete(`/education/${id}`);
   }
 
   async updateResumeUrl(id: string, url: string): Promise<void> {
