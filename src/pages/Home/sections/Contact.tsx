@@ -1,6 +1,7 @@
+import { useState } from "react";
 import { site } from "../../../content/site";
 import { useSmoothScroll } from "../../../context/SmoothScrollContext";
-import { Reveal, useScramble } from "../../../motion";
+import { Reveal, ScrambleText, useScramble } from "../../../motion";
 import SectionHeading from "./SectionHeading";
 
 const EmailLink = ({ email }: { email: string }) => {
@@ -15,6 +16,26 @@ const EmailLink = ({ email }: { email: string }) => {
       <span className="sr-only">{email}</span>
       <span aria-hidden="true">{display}</span>
     </a>
+  );
+};
+
+/** Hover or focus decodes the label into a nod to the Endurance. */
+const BackToTop = ({ onClick }: { onClick: () => void }) => {
+  const [engaged, setEngaged] = useState(false);
+  const label = engaged ? "Return to Endurance ↑" : "Back to top ↑";
+  return (
+    <button
+      type="button"
+      className="footer-top draw-link"
+      aria-label="Back to top"
+      onClick={onClick}
+      onPointerEnter={() => setEngaged(true)}
+      onPointerLeave={() => setEngaged(false)}
+      onFocus={() => setEngaged(true)}
+      onBlur={() => setEngaged(false)}
+    >
+      <ScrambleText key={label} text={label} trigger="mount" duration={450} />
+    </button>
   );
 };
 
@@ -64,9 +85,8 @@ const Contact = () => {
         <span>
           © {year} {site.name}
         </span>
-        <button type="button" className="footer-top draw-link" onClick={backToTop}>
-          Back to top ↑
-        </button>
+        <span>Built on Earth. For now.</span>
+        <BackToTop onClick={backToTop} />
       </footer>
     </section>
   );

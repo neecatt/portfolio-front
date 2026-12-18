@@ -1,38 +1,25 @@
-// @ts-nocheck
-import { Box, Center, Flex, Text } from "@chakra-ui/react";
-import Lottie from "lottie-react";
-import notfound from "../assets/animations/notfound.json";
+import { Link } from "react-router-dom";
+import Tesseract from "../components/Tesseract";
+import { Reveal, ScrambleText } from "../motion";
+import "./Error.css";
 
-const Error = () => {
-  return (
-    <Center
-      width={"100vw"}
-      height="100vh"
-      justifyContent={"center"}
-      alignItems={"center"}
-    >
-      <Flex
-        height={"10rem"}
-        width="80%"
-        flexDir={{ sm: "row", base: "column" }}
-        alignItems={"center"}
-        mb={{ sm: "10rem", base: "20rem" }}
-        mr={{ base: "2.5rem" }}
-        zIndex={"100"}
-        gap="5"
-      >
-        <Box width={{ sm: "50%" }}>
-          <Lottie animationData={notfound} />
-        </Box>
-
-        <Text width={{ sm: "50%" }} fontSize="2xl" textAlign={"center"}>
-          It looks like you're lost cowboy, why don't you use my navigation
-          bar?¿
-        </Text>
-      </Flex>
-      <Box></Box>
-    </Center>
-  );
-};
+const Error = () => (
+  <div className="page lost">
+    <Reveal className="lost-copy">
+      <p className="section-eyebrow">404 — Off course</p>
+      <h1 className="page-title">
+        <ScrambleText text="Lost in the tesseract" trigger="mount" duration={900} />
+      </h1>
+      <p className="section-lede">
+        This page doesn&apos;t exist in any of the five dimensions we checked. Somewhere
+        behind the bookshelf, there&apos;s always a way back.
+      </p>
+      <Link to="/" className="lost-cta">
+        Back to Earth <span aria-hidden="true">→</span>
+      </Link>
+    </Reveal>
+    <Tesseract />
+  </div>
+);
 
 export default Error;

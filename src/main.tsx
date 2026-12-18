@@ -36,6 +36,13 @@ const theme = extendTheme({
 // Initialize Google Analytics
 initializeAnalytics();
 
+// For whoever opens the console: TARS, at Cooper's settings.
+console.info(
+  "%cTARS%c  Honesty 90%. Humor 75%.\nReading the source? Then you already know patience pays off: try holding still on the home page.",
+  "color:#041014;background:#64ffda;padding:2px 6px;font-family:monospace;font-weight:bold",
+  "font-family:monospace"
+);
+
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <ChakraBaseProvider theme={theme}>
     <BrowserRouter>

@@ -199,10 +199,24 @@ const TimeDilation = ({ left, top }: TAnchor) => {
         exit={{ opacity: 0, y: 4 }}
         transition={{ duration: 0.6, delay: 0.6, ease: EASE_OUT }}
       >
+        <span className="hero-gargantua">You reached Gargantua</span>
         <span>Miller&apos;s planet · 1 h here = 7 y on Earth</span>
         <span className="hero-dilation-value">
           Earth <span ref={valueRef}>{formatEarthTime(0)}</span>
         </span>
+        <motion.span
+          className="hero-credit"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.8, delay: 2.4 }}
+        >
+          <ScrambleText
+            text="A love letter to Interstellar (2014)"
+            trigger="mount"
+            delay={2400}
+            duration={1000}
+          />
+        </motion.span>
       </motion.div>
     </div>
   );

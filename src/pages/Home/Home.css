@@ -12,6 +12,8 @@
 .hero-signal { font-size: .55rem; letter-spacing: .3em; color: var(--accent); }
 .hero-hint { max-width: 15rem; font-size: .55rem; line-height: 1.7; letter-spacing: .22em; color: var(--faint); white-space: normal; text-align: center; }
 .hero-slots .is-ghost { color: rgba(255,241,214,.35); }
+.hero-gargantua { font-size: .58rem; letter-spacing: .32em; color: #fff1d6; }
+.hero-credit { margin-top: .5rem; font-size: .58rem; letter-spacing: .26em; color: var(--accent); }
 .hero-morse { display: flex; gap: 1.1rem; font-size: .8rem; letter-spacing: .1em; color: rgba(255,241,214,.75); }
 .hero-slots { display: flex; gap: .7rem; font-size: .9rem; letter-spacing: 0; color: #fff1d6; }
 .hero-slots span { width: 1ch; text-align: center; }
