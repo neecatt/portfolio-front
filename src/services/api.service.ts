@@ -39,6 +39,17 @@ export interface IApiService {
   deleteProjectMedia(id: string, mediaId: string): Promise<void>;
 }
 
+/** The URL if it is http(s), else undefined. */
+export const safeLink = (value: string | null | undefined): string | undefined => {
+  if (!value) return undefined;
+  try {
+    const { protocol } = new URL(value);
+    return protocol === "http:" || protocol === "https:" ? value : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
 /** An API failure with the HTTP status and the backend's own message. */
 export class ApiError extends Error {
   constructor(
@@ -144,8 +155,18 @@ export class ApiService extends HttpService implements IApiService {
     });
   }
 
+  /**
+   * Project links end up in hrefs on the public site, so anything that isn't
+   * an http(s) URL (a `javascript:` link, say) is dropped here, in one place.
+   * The backend refuses such links too; this covers rows saved before that.
+   */
   public async getProjects(): Promise<TProject[]> {
-    return this.get<TProject[]>("/projects");
+    const projects = await this.get<TProject[]>("/projects");
+    return projects.map((project) => ({
+      ...project,
+      githubLink: safeLink(project.githubLink),
+      websiteLink: safeLink(project.websiteLink),
+    }));
   }
 
   async createProject(project: TProject): Promise<TProject> {
