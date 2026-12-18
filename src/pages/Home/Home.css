@@ -8,6 +8,10 @@
 .hero-dilation { position: absolute; transform: translateX(-50%); pointer-events: none; }
 .hero-clue { transform: translate(-50%, 2.4rem); }
 .hero-dilation-inner { display: grid; justify-items: center; gap: .45rem; font: .6rem/1.2 var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--faint); white-space: nowrap; }
+.hero-whisper { font: .62rem/1 var(--mono); letter-spacing: .3em; text-transform: uppercase; color: rgba(255,241,214,.6); }
+.hero-signal { font-size: .55rem; letter-spacing: .3em; color: var(--accent); }
+.hero-hint { max-width: 15rem; font-size: .55rem; line-height: 1.7; letter-spacing: .22em; color: var(--faint); white-space: normal; text-align: center; }
+.hero-slots .is-ghost { color: rgba(255,241,214,.35); }
 .hero-morse { display: flex; gap: 1.1rem; font-size: .8rem; letter-spacing: .1em; color: rgba(255,241,214,.75); }
 .hero-slots { display: flex; gap: .7rem; font-size: .9rem; letter-spacing: 0; color: #fff1d6; }
 .hero-slots span { width: 1ch; text-align: center; }

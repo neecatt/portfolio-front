@@ -23,11 +23,13 @@ export type THeroPointer = {
 /**
  * The hero's easter egg, a small puzzle:
  *  - idle: the normal cloud;
+ *  - pulling: the pointer has rested on the core for a moment; a hint asks
+ *    the visitor to hold still;
  *  - charged: the pointer rested on the core; gravity builds and the rim
  *    around the pointer pulses a word in Morse until it is typed;
  *  - open: solved; the cloud has collapsed into a black hole.
  */
-export type TGravityPhase = "idle" | "charged" | "open";
+export type TGravityPhase = "idle" | "pulling" | "charged" | "open";
 
 export type TGravityState = {
   phase: TGravityPhase;
@@ -56,6 +58,8 @@ const HALO_EDGE = 1.95;
 const DWELL_SECONDS = 3;
 /** Once solved, resting this long reopens the black hole. */
 const DWELL_SOLVED_SECONDS = 1;
+/** Resting this long shows the "hold still" hint. */
+const PULL_HINT_SECONDS = 0.9;
 /** How far (NDC) the pointer may drift and still count as resting. */
 const DWELL_DRIFT = 0.06;
 
@@ -206,10 +210,12 @@ const PointCloud = ({
     const dwellNeeded = solved ? DWELL_SOLVED_SECONDS : DWELL_SECONDS;
     const previous = phaseRef.current;
     let phase: TGravityPhase = "idle";
-    if (previous !== "idle") {
+    if (previous === "charged" || previous === "open") {
       phase = within ? (solved ? "open" : "charged") : "idle";
     } else if (rest.seconds >= dwellNeeded) {
       phase = solved ? "open" : "charged";
+    } else if (!solved && rest.seconds >= PULL_HINT_SECONDS) {
+      phase = "pulling";
     }
     if (phase !== previous) {
       phaseRef.current = phase;
@@ -217,7 +223,7 @@ const PointCloud = ({
       // The clue sits in the well around the pointer; the time readout under
       // the black hole's halo.
       const anchor =
-        phase === "charged"
+        phase === "pulling" || phase === "charged"
           ? { x: target.x, y: target.y }
           : { x: center.x, y: center.y - HALO_EDGE * HOLE_SCALE * scale * unitsToNdc };
       onGravityChange?.({

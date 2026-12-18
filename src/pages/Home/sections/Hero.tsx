@@ -42,13 +42,43 @@ type TMorsePuzzleProps = TAnchor & {
   onSolve: () => void;
 };
 
+/** Seconds before each extra hint shows; a wrong guess also unlocks one. */
+const HINT_DELAYS = [10_000, 20_000];
+
+/** The first hint: shown in the well while gravity builds. */
+const HoldStill = ({ left, top }: TAnchor) => (
+  <div className="hero-dilation hero-clue" style={{ left: `${left}%`, top: `${top}%` }}>
+    <motion.span
+      className="hero-whisper"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.9, ease: EASE_OUT }}
+    >
+      hold still…
+    </motion.span>
+  </div>
+);
+
 /**
  * The clue under a charged cloud: the Morse the rim is pulsing and one slot
  * per letter. Typing fills the slots; a wrong word shakes and clears them.
+ * Stuck visitors get more help: after 10 s or one miss, the first letter is
+ * ghosted in; after 20 s or two misses, a nod to the film.
  */
 const MorsePuzzle = ({ left, top, onSolve }: TMorsePuzzleProps) => {
   const [guess, setGuess] = useState("");
   const [wrong, setWrong] = useState(false);
+  const [misses, setMisses] = useState(0);
+  const [timeHints, setTimeHints] = useState(0);
+  const hintLevel = Math.max(timeHints, Math.min(misses, HINT_DELAYS.length));
+
+  useEffect(() => {
+    const timers = HINT_DELAYS.map((delay, index) =>
+      window.setTimeout(() => setTimeHints(index + 1), delay)
+    );
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -73,6 +103,7 @@ const MorsePuzzle = ({ left, top, onSolve }: TMorsePuzzleProps) => {
       return;
     }
     setWrong(true);
+    setMisses((count) => count + 1);
     const timer = window.setTimeout(() => {
       setWrong(false);
       setGuess("");
@@ -89,6 +120,7 @@ const MorsePuzzle = ({ left, top, onSolve }: TMorsePuzzleProps) => {
         exit={{ opacity: 0, y: 4 }}
         transition={{ duration: 0.8, delay: 0.9, ease: EASE_OUT }}
       >
+        <span className="hero-signal">Incoming signal</span>
         <span className="hero-morse">
           {MORSE_CLUE.map((letter, index) => (
             <span key={index}>{letter}</span>
@@ -99,12 +131,25 @@ const MorsePuzzle = ({ left, top, onSolve }: TMorsePuzzleProps) => {
           animate={wrong ? { x: [0, -6, 6, -4, 4, 0] } : { x: 0 }}
           transition={{ duration: 0.4 }}
         >
-          {Array.from(ANSWER, (_, index) => (
-            <span key={index} className={index === guess.length ? "is-next" : undefined}>
-              {guess[index] ?? "_"}
-            </span>
-          ))}
+          {Array.from(ANSWER, (letter, index) => {
+            const typed = guess[index];
+            const ghost = !typed && index === 0 && hintLevel >= 1;
+            const classes = [
+              index === guess.length && !ghost ? "is-next" : "",
+              ghost ? "is-ghost" : "",
+            ].join(" ").trim();
+            return (
+              <span key={index} className={classes || undefined}>
+                {typed ?? (ghost ? letter : "_")}
+              </span>
+            );
+          })}
         </motion.span>
+        <span className="hero-hint">
+          {hintLevel >= 2
+            ? "What did the ghost in Murph's room keep saying?"
+            : "Decode it · type the word"}
+        </span>
       </motion.div>
     </div>
   );
@@ -318,6 +363,9 @@ const Hero = () => {
               />
             </motion.div>
             <AnimatePresence mode="wait">
+              {gravity?.phase === "pulling" && (
+                <HoldStill key="hold" left={gravity.left} top={gravity.top} />
+              )}
               {gravity?.phase === "charged" && (
                 <MorsePuzzle
                   key="puzzle"
