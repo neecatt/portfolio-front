@@ -253,10 +253,27 @@ html.has-custom-cursor, html.has-custom-cursor * { cursor: none !important; }
 .theme-lock-hint::before { content: "› "; color: #ff3ea5; }
 .theme-lock-close { position: absolute; top: .35rem; right: .45rem; padding: .25rem .4rem; border: 0; background: none; color: var(--faint); font: 1rem/1 var(--mono); cursor: pointer; }
 .theme-lock-close:hover { color: var(--text-strong); }
-.theme-lock-field { display: block; margin-top: .85rem; }
-.theme-lock-field input { width: 100%; padding: .6rem .7rem; border: 1px solid rgba(255,62,165,.45); background: rgba(var(--ink-rgb), .04); color: var(--text-strong); font: 16px/1.2 var(--mono); letter-spacing: .3em; text-transform: uppercase; border-radius: 0; }
-.theme-lock-field input::placeholder { font-size: .7rem; letter-spacing: .2em; color: var(--faint); }
-.theme-lock-field input:focus { outline: none; border-color: #ff3ea5; box-shadow: 0 0 14px rgba(255,62,165,.3); }
+.theme-lock-slots { position: relative; display: block; margin-top: .85rem; }
+.theme-lock-input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; padding: 0; border: 0; opacity: 0; font-size: 16px; cursor: text; }
+.theme-lock-cells { display: grid; grid-template-columns: repeat(7, 1fr); gap: .3rem; }
+.theme-lock-cell { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 5; border: 1px solid rgba(255,62,165,.32); background: rgba(var(--ink-rgb), .03); font: 400 1.15rem/1 var(--vice-display); text-transform: uppercase; color: var(--text-strong); transition: border-color .2s ease, box-shadow .2s ease; }
+.theme-lock-cell.is-filled { border-color: #ff3ea5; box-shadow: 0 0 10px rgba(255,62,165,.35), inset 0 0 8px rgba(255,62,165,.12); }
+.theme-lock-cell.is-ghost { color: rgba(255,62,165,.5); }
+.theme-lock-slots:focus-within .theme-lock-cell.is-next, .theme-lock-slots:hover .theme-lock-cell.is-next { border-color: #ff3ea5; }
+.theme-lock-slots:focus-within .theme-lock-cell.is-next::after { content: ""; position: absolute; bottom: 18%; left: 30%; right: 30%; height: 2px; background: #ff3ea5; animation: theme-lock-caret 1s steps(1) infinite; }
+.theme-lock-slots.is-denied .theme-lock-cells { animation: theme-lock-shake .45s ease; }
+.theme-lock-slots.is-denied .theme-lock-cell { border-color: #ff3ea5; }
+.theme-lock .theme-lock-how { margin-top: .45rem; font-size: .62rem; letter-spacing: .06em; color: var(--faint); }
+.theme-lock-hint-btn { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-top: .85rem; padding: .55rem .7rem; border: 1px dashed rgba(255,62,165,.55); background: none; color: #ff3ea5; font: .62rem/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; cursor: pointer; transition: background .2s ease, border-color .2s ease; }
+.theme-lock-hint-btn:hover, .theme-lock-hint-btn:focus-visible { border-style: solid; background: rgba(255,62,165,.08); outline: none; }
+.theme-lock-hint-btn.is-nudge { animation: theme-lock-nudge 1.6s ease-in-out 3; }
+.theme-lock-postcard { display: grid; justify-items: center; margin-top: .7rem; padding: .55rem .6rem .7rem; border: 1px solid rgba(255,243,214,.55); background: linear-gradient(180deg, #2a0b3d 0%, #a3267a 48%, #ff6f8f 78%, #ffb27a 100%); box-shadow: inset 0 0 0 3px rgba(26,6,32,.35); }
+.theme-lock-postcard-kicker { font: 400 1.35rem/1 var(--vice-script); color: #fff3d6; text-shadow: 0 0 10px rgba(255,62,165,.8); }
+.theme-lock-postcard-word { margin-top: .1rem; font: italic 400 1.75rem/1 var(--vice-display); letter-spacing: .16em; color: #fff; -webkit-text-stroke: 1px #1a0620; paint-order: stroke fill; text-shadow: 3px 3px 0 #1a0620; }
+@keyframes theme-lock-shake { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+@keyframes theme-lock-caret { 50% { opacity: 0; } }
+@keyframes theme-lock-nudge { 50% { background: rgba(255,62,165,.12); box-shadow: 0 0 18px rgba(255,62,165,.45); } }
+@media (prefers-reduced-motion: reduce) { .theme-lock-slots.is-denied .theme-lock-cells, .theme-lock-cell::after, .theme-lock-hint-btn.is-nudge { animation: none; } }
 
 /* Mission banner and the unlock sunset */
 .vice-banner-host { position: fixed; top: 22%; left: 50%; z-index: 9500; transform: translateX(-50%); pointer-events: none; }
