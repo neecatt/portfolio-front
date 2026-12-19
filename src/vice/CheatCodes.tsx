@@ -2,19 +2,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useTheme } from "../context/ThemeContext";
+import { VICE_CODE, isTypingField } from "./code";
 import { clearWantedLevel, onCheatCodeEntered, showViceBanner } from "./events";
 
-/** The unlock. Hinted at by the locked switch; never written out on the page. */
-const UNLOCK = "LEONIDA";
 const LONGEST = 10;
 
 /** When the sunset covers the screen, the theme changes underneath it. */
 const SWITCH_AT_MS = 1100;
 const DONE_AT_MS = 2700;
-
-const isTypingField = (target: EventTarget | null) =>
-  target instanceof HTMLElement &&
-  (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
 
 /** Shown once, on the first unlock: a sunset rises over the site and sets on Vice. */
 const UnlockSunset = () => (
@@ -91,7 +86,7 @@ const CheatCodes = () => {
   /** Runs a cheat if the letters so far end with one; returns whether one ran. */
   const tryCheat = useCallback(
     (code: string): boolean => {
-      if (code.endsWith(UNLOCK)) {
+      if (code.endsWith(VICE_CODE)) {
         typed.current = "";
         enterVice();
       } else if (code.endsWith("VICECITY")) {
