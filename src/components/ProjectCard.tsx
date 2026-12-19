@@ -1,7 +1,7 @@
-import { PointerEvent, useRef } from "react";
+import { PointerEvent, useEffect, useId, useRef, useState } from "react";
 import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { FaGithub } from "react-icons/fa";
-import { FiArrowUpRight } from "react-icons/fi";
+import { FiArrowUpRight, FiChevronDown } from "react-icons/fi";
 import { TProject } from "../types/project.type";
 import { categoryName, isAiProject, techName } from "../hooks/usePortfolioData";
 import { useFinePointer } from "../motion";
@@ -15,6 +15,11 @@ const MAX_TILT = 6;
 
 const ProjectCard = ({ project }: IProjectCardProps) => {
   const cardRef = useRef<HTMLElement>(null);
+  const descriptionRef = useRef<HTMLParagraphElement>(null);
+  const descriptionId = useId();
+  const [expanded, setExpanded] = useState(false);
+  // Only offer "Read more" when the clamp actually cuts the text.
+  const [clamped, setClamped] = useState(false);
   const finePointer = useFinePointer();
   const reduceMotion = useReducedMotion();
   const interactive = finePointer && !reduceMotion;
@@ -38,6 +43,24 @@ const ProjectCard = ({ project }: IProjectCardProps) => {
     rotateX.set(0);
     rotateY.set(0);
   };
+
+  useEffect(() => {
+    const element = descriptionRef.current;
+    if (!element || expanded) return;
+    const measure = () => setClamped(element.scrollHeight > element.clientHeight + 1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    // Web fonts can change line breaks after the first measure.
+    let active = true;
+    void document.fonts.ready.then(() => {
+      if (active) measure();
+    });
+    return () => {
+      active = false;
+      observer.disconnect();
+    };
+  }, [expanded, project.description]);
 
   const category = isAiProject(project) ? "AI & ML" : categoryName(project.category);
 
@@ -67,7 +90,25 @@ const ProjectCard = ({ project }: IProjectCardProps) => {
       <div className="project-card-body">
         <p className="project-card-category mono">{category}</p>
         <h3 className="project-card-title">{project.title}</h3>
-        <p className="project-card-description">{project.description}</p>
+        <p
+          ref={descriptionRef}
+          id={descriptionId}
+          className={`project-card-description${expanded ? " is-expanded" : ""}`}
+        >
+          {project.description}
+        </p>
+        {(clamped || expanded) && (
+          <button
+            type="button"
+            className="project-card-more"
+            aria-expanded={expanded}
+            aria-controls={descriptionId}
+            onClick={() => setExpanded((open) => !open)}
+          >
+            {expanded ? "Show less" : "Read more"}
+            <FiChevronDown aria-hidden="true" />
+          </button>
+        )}
 
         {project.techStack.length > 0 && (
           <ul className="project-card-tags" aria-label="Tech stack">
