@@ -95,7 +95,7 @@ export type TSiteContent = {
 };
 
 export const site: TSiteContent = {
-  name: "Nijat Abdullazada",
+  name: "Nijat Abdullazade",
   headline: "Software & ML/AI Engineer",
   roles: [
     "Software Engineer",
