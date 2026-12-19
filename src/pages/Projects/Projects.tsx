@@ -2,7 +2,7 @@ import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ProjectCard } from "../../components";
 import { useCopy } from "../../content/copy";
-import { isAiProject, useProjects } from "../../hooks/usePortfolioData";
+import { featuredFirst, isAiProject, useProjects } from "../../hooks/usePortfolioData";
 import { EASE_OUT, Reveal, ScrambleText } from "../../motion";
 import { TProject } from "../../types/project.type";
 import "./Projects.css";
@@ -23,7 +23,9 @@ const Projects = () => {
   const projects = useProjects();
   const reduceMotion = useReducedMotion();
   const [filter, setFilter] = useState<TFilter>("all");
-  const visible = projects.data.filter((project) => matchesFilter(project, filter));
+  const visible = featuredFirst(
+    projects.data.filter((project) => matchesFilter(project, filter))
+  );
 
   return (
     <div className="page">
