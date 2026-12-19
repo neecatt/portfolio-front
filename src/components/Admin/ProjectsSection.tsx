@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { apiService } from "../../services/api.service";
+import { featuredFirst } from "../../hooks/usePortfolioData";
 import { TProject } from "../../types/project.type";
 import ProjectArt from "../ProjectArt";
 import { ThumbnailField } from "./ThumbnailField";
@@ -103,7 +104,9 @@ const nextSortOrder = (projects: TProject[]) =>
 export const ProjectsSection = ({ projects }: { projects: TCollection<TProject> }) => {
   const notify = useNotify();
   const [params, setParams] = useSearchParams();
-  const items = itemsOf(projects.load);
+  // Same order as the public Projects page, so the arrows move what visitors see.
+  const loaded = itemsOf(projects.load);
+  const items = useMemo(() => featuredFirst(loaded), [loaded]);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<TFilter>("all");
   const [reordering, setReordering] = useState(false);
@@ -127,6 +130,11 @@ export const ProjectsSection = ({ projects }: { projects: TCollection<TProject> 
   }, [items, query, filter]);
 
   const canReorder = filter === "all" && query.trim() === "" && !reordering;
+  // Featured projects always come first, so a move stays inside its own group.
+  const canMove = (index: number, step: -1 | 1) => {
+    const target = items[index + step];
+    return target !== undefined && Boolean(target.featured) === Boolean(items[index]?.featured);
+  };
 
   const open = (id: number | null, initial: TDraft) => {
     setEditing({ id, initial });
@@ -177,7 +185,7 @@ export const ProjectsSection = ({ projects }: { projects: TCollection<TProject> 
 
   const move = async (index: number, step: -1 | 1) => {
     const target = index + step;
-    if (target < 0 || target >= items.length) return;
+    if (!canMove(index, step)) return;
     const next = [...items];
     [next[index], next[target]] = [next[target], next[index]];
     const renumbered = next.map((project, order) => ({ ...project, sortOrder: order }));
@@ -216,7 +224,7 @@ export const ProjectsSection = ({ projects }: { projects: TCollection<TProject> 
       <SectionHead
         index="02 — Projects"
         title="Projects"
-        lede="The order here is the order on the site. Starred projects lead the Home page."
+        lede="The order here is the order on the site. Starred projects come first and lead the Home page."
         action={
           <button
             type="button"
@@ -319,7 +327,7 @@ export const ProjectsSection = ({ projects }: { projects: TCollection<TProject> 
                       type="button"
                       className="admin-icon-btn"
                       onClick={() => void move(index, -1)}
-                      disabled={!canReorder || index === 0}
+                      disabled={!canReorder || !canMove(index, -1)}
                       aria-label={`Move ${project.title} up`}
                       title={canReorder ? "Move up" : "Clear the filter to reorder"}
                     >
@@ -329,7 +337,7 @@ export const ProjectsSection = ({ projects }: { projects: TCollection<TProject> 
                       type="button"
                       className="admin-icon-btn"
                       onClick={() => void move(index, 1)}
-                      disabled={!canReorder || index === items.length - 1}
+                      disabled={!canReorder || !canMove(index, 1)}
                       aria-label={`Move ${project.title} down`}
                       title={canReorder ? "Move down" : "Clear the filter to reorder"}
                     >

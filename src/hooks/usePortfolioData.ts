@@ -65,3 +65,7 @@ export const categoryName = (category: TProject["category"]): string =>
 
 export const isAiProject = (project: TProject): boolean =>
   categoryName(project.category) === "AI";
+
+/** Featured projects first; the API's order (sortOrder, then id) within each group. */
+export const featuredFirst = (projects: TProject[]): TProject[] =>
+  [...projects].sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
