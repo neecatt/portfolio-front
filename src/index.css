@@ -166,7 +166,7 @@ html.has-custom-cursor, html.has-custom-cursor * { cursor: none !important; }
 .intro-edge-left { top: var(--frame-inset); left: var(--frame-inset); bottom: var(--frame-inset); width: 1px; transform-origin: bottom; }
 .intro-title { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: .4rem 1rem; padding: 0 2rem; color: var(--text-strong); font-size: clamp(1.5rem, 4vw, 1.875rem); text-align: center; }
 .intro-name { font-weight: 300; }
-.intro-sub { font-weight: 200; color: var(--muted); }
+.intro-sub { font-weight: 200; }
 .intro-hint { position: absolute; bottom: calc(var(--frame-inset) + 1.25rem); font: 500 .6rem/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--faint); }
 
 /* Shared section heading */
